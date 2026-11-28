@@ -12,4 +12,7 @@ contextBridge.exposeInMainWorld('nexy', {
   // public/js/ai_availability.js) -- there is no in-page route for Settings,
   // since it's a separate BrowserWindow, not a page served by the Express app.
   openSettings: () => ipcRenderer.send('nexy:open-settings'),
+  // Tells the main process which language the page is showing, so the menu
+  // bar (Teacher / View / Help) can follow it. Called by public/js/i18n.js.
+  setMenuLocale: (locale) => ipcRenderer.send('nexy:set-menu-locale', String(locale)),
 });

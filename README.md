@@ -91,7 +91,7 @@ Your students' work never leaves your computer.
 The first time you open Nexy, a short wizard walks you through the (optional) setup:
 
 1. Decide whether to set up AI content creation now, later, or not at all. You can always come
-   back to this afterwards: open **File → Settings** from the menu bar along the top of the Nexy
+   back to this afterwards: open **Teacher → Settings** from the menu bar along the top of the Nexy
    window.
 2. A teacher-only password is generated for you, so students can't reach the admin screens.
 
@@ -100,7 +100,7 @@ The first time you open Nexy, a short wizard walks you through the (optional) se
 Nexy can create brand-new posts, comments, and disinformation campaigns live in your lesson.
 That needs a paid OpenAI account and costs under 1 euro cent per post, under 50 cents for a
 full lesson (an estimate: the real cost depends on how much you use it during the lesson).
-It's entirely optional, and you can turn it on or off at any time: open **File →
+It's entirely optional, and you can turn it on or off at any time: open **Teacher →
 Settings** from the menu bar along the top of the Nexy window.
 
 ### Letting students join from their own devices
@@ -108,10 +108,10 @@ Settings** from the menu bar along the top of the Nexy window.
 Classroom mode lets students on the same local network to open Nexy from their own computers or phones and
 share the same world with you, instead of everyone crowding around one screen. To turn it on:
 
-1. Open **File → Settings** from the menu bar along the top of the Nexy window.
+1. Open **Teacher → Settings** from the menu bar along the top of the Nexy window.
 2. Under **Classroom mode**, check **Turn on classroom mode**.
 3. Nexy restarts automatically to apply the change.
-4. Reopen **File → Settings** afterwards. Under **Classroom mode**, it now shows the address your
+4. Reopen **Teacher → Settings** afterwards. Under **Classroom mode**, it now shows the address your
    students should open (for example `http://192.168.1.23:51234`), with a **Copy** button next to
    it. Share that address with your students; each of them types it into a browser on their own
    device, on the same local network.
@@ -344,7 +344,7 @@ This program will not transfer any information to other networked systems unless
 requested by the user or the person installing or operating it.
 
 Specifically: Nexy only contacts an outside service if a teacher enters an OpenAI API key (in the
-first-run wizard or in **File → Settings**). When a key is entered, Nexy sends one small test
+first-run wizard or in **Teacher → Settings**). When a key is entered, Nexy sends one small test
 request to OpenAI to check that the key works. Once a key is set, Nexy sends text prompts and
 images to the [OpenAI API](https://openai.com/policies/privacy-policy) only when someone uses one
 of the AI content-creation features (activities 4 to 8 above).

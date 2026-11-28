@@ -48,7 +48,7 @@ const STRINGS = {
       "Nexy has a few teacher-only screens where you can delete posts or bot accounts and you don't want your students to see. They're locked so a curious student can't get in.",
     passwordGeneratedLabel: "We've picked a password for you:",
     passwordHelper:
-      'Write it down, or click Copy and paste it somewhere safe. You can change it later in File > Settings.',
+      'Write it down, or click Copy and paste it somewhere safe. You can change it later in Teacher > Settings.',
     passwordTooShort: 'Please use at least 6 characters.',
     keyTitle: 'Paste your key here',
     keyIntro:
@@ -57,7 +57,7 @@ const STRINGS = {
     doneSkipTitle: "You're all set",
     doneSkipBody:
       "Nexy is running on this computer. Your students' work stays on this machine, nothing goes to the internet.",
-    doneSkipHint: "Want to add AI content creation later? It's in File > Settings, in the menu at the top.",
+    doneSkipHint: "Want to add AI content creation later? It's in Teacher > Settings, in the menu at the top.",
     doneKeyTitle: 'Your key works',
     doneKeyBody:
       'Nexy can now create new content. One more thing worth doing: set a spending limit on your OpenAI account, so Nexy can never cost more than you decide.',
@@ -81,7 +81,7 @@ const STRINGS = {
       'A Nexy tem alguns ecrãs só para professores, onde podes apagar publicações ou contas de bots e que não queres que os teus alunos vejam. Estão trancados para que nenhum aluno curioso lá entre.',
     passwordGeneratedLabel: 'Escolhemos uma palavra-passe para ti:',
     passwordHelper:
-      'Aponta-a, ou clica em Copiar e cola-a num sítio seguro. Podes alterá-la mais tarde em File > Settings.',
+      'Aponta-a, ou clica em Copiar e cola-a num sítio seguro. Podes alterá-la mais tarde em Professor > Definições.',
     passwordTooShort: 'Usa pelo menos 6 caracteres.',
     keyTitle: 'Cola aqui a tua chave',
     keyIntro:
@@ -90,7 +90,8 @@ const STRINGS = {
     doneSkipTitle: 'Tudo pronto',
     doneSkipBody:
       'A Nexy está a funcionar neste computador. O trabalho dos teus alunos fica só nesta máquina, nada vai para a internet.',
-    doneSkipHint: 'Queres adicionar a criação de conteúdo por IA mais tarde? Está em File > Settings, no menu do topo.',
+    doneSkipHint:
+      'Queres adicionar a criação de conteúdo por IA mais tarde? Está em Professor > Definições, no menu do topo.',
     doneKeyTitle: 'A tua chave funciona',
     doneKeyBody:
       'A Nexy já pode criar conteúdo novo. Mais uma coisa que vale a pena fazer: define um limite de gastos na tua conta OpenAI, para a Nexy nunca poder custar mais do que decidires.',

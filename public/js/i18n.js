@@ -126,6 +126,11 @@
     // Expose selected language to browser/assistive tooling and notify subscribers.
     document.documentElement.setAttribute('lang', currentLocale);
     window.dispatchEvent(new CustomEvent('nexy:i18n:updated', { detail: { locale: currentLocale } }));
+    // Desktop app only: keep the window's menu bar in the same language. In a
+    // plain browser (classroom mode, hosted deployments) window.nexy is absent.
+    if (window.nexy && typeof window.nexy.setMenuLocale === 'function') {
+      window.nexy.setMenuLocale(currentLocale);
+    }
   }
 
   async function init() {

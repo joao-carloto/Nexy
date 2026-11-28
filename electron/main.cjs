@@ -12,6 +12,7 @@ const { loadConfig, updateConfig, generateAdminPassword, generateTokenSecret } =
 const { runSeedIfNeeded, seedRootFor, readManifest } = require('./seed.cjs');
 const { validateApiKey } = require('./api-key-validation.cjs');
 const { getLanAddress } = require('./lan-address.cjs');
+const { buildAppMenu, normalizeMenuLocale } = require('./menu.cjs');
 
 const SUPPORTED_LOCALES = ['en', 'pt'];
 
@@ -39,6 +40,9 @@ if (!gotSingleInstanceLock) {
   // wizard is still showing its "done" screen -- there's no reason to make
   // the teacher wait for that work before they even get to read it.
   let onSetupConfigSaved = null;
+  // Language the menu bar is currently built in ('en' | 'pt'); null until the
+  // main window first builds it.
+  let menuLocale = null;
 
   app.on('second-instance', () => {
     if (mainWindow) {
@@ -135,48 +139,18 @@ if (!gotSingleInstanceLock) {
     });
   }
 
-  function buildMenu() {
-    const template = [
-      {
-        label: 'File',
-        submenu: [
-          {
-            label: 'Settings...',
-            click: () => createSettingsWindow(),
-          },
-          { type: 'separator' },
-          { role: 'quit' },
-        ],
-      },
-      {
-        label: 'View',
-        submenu: [
-          { role: 'zoomIn', accelerator: 'CmdOrCtrl+=' },
-          { role: 'zoomOut' },
-          { role: 'resetZoom' },
-          { type: 'separator' },
-          { role: 'togglefullscreen' },
-        ],
-      },
-      {
-        label: 'Help',
-        submenu: [
-          {
-            label: 'Nexy on GitHub',
-            click: () => shell.openExternal('https://github.com/joao-carloto/nexy'),
-          },
-          {
-            label: 'Contact the maintainer (LinkedIn)',
-            // Kept here rather than in the served HTML (title.html), which any
-            // device reachable via classroom mode or a centrally hosted
-            // deployment can open -- these are personal contact links for the
-            // project maintainer, not something a student should be handed.
-            click: () => shell.openExternal('https://www.linkedin.com/in/jo%C3%A3o-carloto-7993b164/'),
-          },
-        ],
-      },
-    ];
-    return Menu.buildFromTemplate(template);
+  // Rebuilds and installs the menu bar in the given language (see menu.cjs).
+  // Starts from the Windows display language; the page then reports its own
+  // language through 'nexy:set-menu-locale' and the menu follows it.
+  function applyMenu(locale) {
+    menuLocale = normalizeMenuLocale(locale);
+    Menu.setApplicationMenu(
+      buildAppMenu({
+        locale: menuLocale,
+        openSettings: () => createSettingsWindow(),
+        openExternal: (url) => shell.openExternal(url),
+      })
+    );
   }
 
   async function createMainWindow(baseUrl) {
@@ -189,7 +163,7 @@ if (!gotSingleInstanceLock) {
       minWidth: 900,
       minHeight: 600,
       show: false,
-      // Deliberately visible (not autoHideMenuBar) -- File > Settings... is the
+      // Deliberately visible (not autoHideMenuBar) -- Teacher > Settings... is the
       // ONLY way a teacher reaches the API key, admin password, and classroom
       // mode toggle. Hiding the menu bar behind "press Alt" (Electron's
       // default with autoHideMenuBar) makes those unreachable for anyone who
@@ -205,7 +179,7 @@ if (!gotSingleInstanceLock) {
       },
     });
 
-    Menu.setApplicationMenu(buildMenu());
+    applyMenu(menuLocale || app.getLocale());
 
     if (config.zoomLevel) {
       mainWindow.webContents.setZoomLevel(config.zoomLevel);
@@ -378,6 +352,15 @@ if (!gotSingleInstanceLock) {
 
   ipcMain.on('nexy:close-settings', () => {
     if (settingsWindow) settingsWindow.close();
+  });
+
+  // Sent by the main window's page (public/js/i18n.js, via preload.cjs) on load
+  // and whenever its language switch changes, so the menu bar matches the page.
+  // Only the main window's page may change it, and only to a supported locale.
+  ipcMain.on('nexy:set-menu-locale', (event, locale) => {
+    if (!mainWindow || event.sender !== mainWindow.webContents) return;
+    const next = normalizeMenuLocale(locale);
+    if (next !== menuLocale) applyMenu(next);
   });
 
   ipcMain.on('nexy:open-settings', () => {
