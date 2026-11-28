@@ -93,10 +93,10 @@
     },
     "appx": {
       "applicationId": "Nexy",
-      "identityName": "REPLACE-WITH-PARTNER-CENTER-PACKAGE-IDENTITY-NAME",
-      "publisher": "CN=REPLACE-WITH-PARTNER-CENTER-PUBLISHER-ID",
-      "publisherDisplayName": "REPLACE WITH PARTNER CENTER PUBLISHER DISPLAY NAME",
-      "displayName": "Nexy",
+      "identityName": "JooCarloto.Nexy-MediaLiteracy",
+      "publisher": "CN=3AA0AAB8-40C5-43A2-B2A8-01F18D0F11F9",
+      "publisherDisplayName": "João Carloto",
+      "displayName": "Nexy - Media Literacy",
       "backgroundColor": "#F7F3F4",
       "languages": [
         "en-US",
