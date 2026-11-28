@@ -60,14 +60,10 @@ setting up classroom mode with Windows Firewall.
 ### Download
 
 **[⬇ Download Nexy for Windows](https://github.com/joao-carloto/nexy/releases)**. Pick the
-latest release; two options are provided:
+latest release and download the installer (`Nexy-Setup-*.exe`). It installs to your PC with no
+administrator rights needed, and adds a Start Menu and Desktop shortcut.
 
-- **Installer** (`Nexy-Setup-*.exe`): the normal choice. Installs to your PC, no administrator rights needed,
-  adds a Start Menu and Desktop shortcut.
-- **Portable** (`Nexy-Portable-*.exe`): no installation at all. Runs directly from a USB stick
-  or your Desktop. Takes longer to start, specially in the first run. Use this if your school's IT policy blocks installers.
-
-Both are around 130 MB due to pre-loaded sample content. See the
+It's around 130 MB due to pre-loaded sample content. See the
 [code signing policy](#code-signing-policy) for how release binaries are built and signed.
 
 ### If Windows tries to stop you
@@ -251,12 +247,31 @@ npm run dist
 ```
 
 Runs `scripts/build-seed.mjs` (recompresses `server/data/uploads` into a much smaller seed bundle
-under `resources/seed/`) and then `electron-builder`, producing an NSIS installer and a portable
-`.exe` under `dist/`. See the `build` section of `package.json` for the packaging configuration
+under `resources/seed/`) and then `electron-builder`, producing an NSIS installer
+(`Nexy-Setup-*.exe`) and a Microsoft Store package (`Nexy-Store-*.appx`) under `dist/`. See the `build` section of `package.json` for the packaging configuration
 (asar unpacking for the native `sqlite3`/`sharp` modules, per-user install with no elevation, etc).
 
 `npm run dist:dir` produces an unpacked build (`dist/win-unpacked/`) without building the
 installer. Useful for quickly checking packaging output.
+
+### Building the Microsoft Store package
+
+```bash
+npm run dist:store
+```
+
+Builds only the Store package (`dist/Nexy-Store-*.appx`). It is deliberately unsigned: Partner
+Center accepts it that way and Microsoft signs it during certification. The package identity in
+the `build.appx` section of `package.json` (`identityName`, `publisher`, `publisherDisplayName`)
+must match the values Partner Center shows under **Product identity**, or the upload is rejected.
+
+The Start menu tiles and taskbar icons come from `build/appx/`, generated from
+`public/images/logo.png` and `build/icon.ico` by `npm run build:appx-assets`. Re-run that only when
+the logo changes, and commit the result.
+
+Inside the Store package, Windows redirects Electron's `userData` directory to a private
+per-package location, so config and data work unchanged but live in a different folder from an
+installer-based install (the two don't share data).
 
 ### Lint and Format
 
@@ -309,7 +324,7 @@ Related server-only routes:
 
 ## Code signing policy
 
-Windows release binaries (`Nexy-Setup-*.exe` and `Nexy-Portable-*.exe`) are built automatically by
+Windows release binaries (`Nexy-Setup-*.exe`) are built automatically by
 [GitHub Actions](.github/workflows/build-windows.yml) from the source code in this repository.
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by

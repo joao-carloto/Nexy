@@ -1,7 +1,14 @@
-# Builds the Windows installer and portable exe in CI, so every release binary
-# is a verifiable, automated build of the source in this repository. This is a
-# requirement for free code signing through the SignPath Foundation
-# (https://signpath.org/terms).
+# Builds the Windows installer and the Microsoft Store package in CI, so every
+# release binary is a verifiable, automated build of the source in this
+# repository. This is a requirement for free code signing through the SignPath
+# Foundation (https://signpath.org/terms).
+#
+# Two outputs:
+#   - nexy-windows-unsigned: the NSIS installer (Nexy-Setup-*.exe) for direct
+#     download from GitHub Releases. This is what SignPath signs.
+#   - nexy-windows-store: the Store package (Nexy-Store-*.appx). It is uploaded
+#     to Partner Center unsigned, and Microsoft signs it during certification,
+#     so it never goes through SignPath.
 #
 # Triggers:
 #   - pushing a tag like v0.0.5 (the tag must match "version" in package.json)
@@ -49,7 +56,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build installer and portable exe
+      - name: Build installer and Store package
         # --publish never: electron-builder would otherwise try to publish to
         # GitHub Releases on its own when it detects a tag build in CI.
         run: npm run dist -- --publish never
@@ -59,10 +66,17 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nexy-windows-unsigned
-          path: |
-            dist/Nexy-Setup-*.exe
-            dist/Nexy-Portable-*.exe
+          path: dist/Nexy-Setup-*.exe
           if-no-files-found: error
+
+      - name: Upload Store package
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexy-windows-store
+          path: dist/Nexy-Store-*.appx
+          if-no-files-found: error
+          # Already compressed; zipping it again only costs time.
+          compression-level: 0
 
       - name: Sign with SignPath
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
