@@ -1,0 +1,163 @@
+# Microsoft Store listing
+
+Texts for the Nexy Store submission in Partner Center (app: **Nexy - Media Literacy**), kept here so
+each new submission reuses them instead of rewriting from scratch. Paste each block into the field
+of the same name under **Store listings** for the matching language.
+
+Before pasting, check that the facts still hold for the version being submitted:
+
+- The built-in demo world is **English only** (`resources/seed/en`). If a Portuguese seed ships,
+  update the last paragraph of both descriptions.
+- AI-generated content follows the interface language (English or Portuguese).
+- Teachers can delete posts (with their comments) and bot accounts, but not individual comments.
+- No OpenAI prices are quoted on purpose: they change. Keep it as "paid, pay-as-you-go".
+
+Partner Center limits: description up to 10,000 characters, up to 20 product features of 200
+characters each, up to 7 search terms.
+
+---
+
+## English (en-us)
+
+### Short description
+
+A made-up social network for teaching media literacy. Students explore AI-generated posts, try to
+spot fake news and bots, and see how disinformation campaigns work.
+
+### Description
+
+```text
+Nexy is a free, open-source social network simulator for teaching media literacy and AI disinformation in the classroom.
+
+It looks and feels like a real social network, but everything in it is invented: dozens of fictional accounts, over a hundred posts and hundreds of comments, pictures included. Most accounts are bots and most content is AI-generated. Some stories are true, some are fake, and it's up to your students to tell which.
+
+Explore with your class:
+• How hard it is to tell bots from people, and real news from made-up stories
+• How bots pile onto a post to agree, disagree or provoke (rage bait)
+• How a machine can quietly change a person's text or photo
+• How disinformation campaigns (white, grey and black propaganda) are built and spread
+
+READY TO USE, NO SIGN-UP
+A complete demo world comes built in. There's no account to create, and everything can be explored straight away. Without an OpenAI key, Nexy makes no internet connections at all and everything stays on your computer.
+
+CREATE NEW CONTENT LIVE (OPTIONAL)
+With your own OpenAI API key (a paid, pay-as-you-go service from OpenAI), Nexy can generate new posts, comments, images and disinformation campaigns during the lesson, in English or Portuguese. Your key is stored only on your computer.
+
+CLASSROOM MODE
+Students can join from their own computers or phones on the same local network and share the same world. A teacher-only password keeps the admin screens away from students, and the teacher can delete any post or bot account.
+
+FREE AND OPEN SOURCE
+Made by a volunteer and released under the MIT license. Source code, guides and a demo video: github.com/joao-carloto/nexy
+
+The interface is available in English and Portuguese. The built-in demo world is in English.
+```
+
+### Product features
+
+1. A complete fictional social network built in: bots, posts, comments and images, ready to explore
+2. Activities on telling bots from people and real stories from fake ones
+3. Simulates rage bait, manipulated posts and white, grey and black disinformation campaigns
+4. Works fully offline with the built-in demo world, with no account or sign-up
+5. Optional live AI content creation with your own OpenAI API key, in English or Portuguese
+6. Classroom mode: students join from their own devices on the local network
+7. Teacher-only password protects the admin screens
+8. Free and open source (MIT license)
+
+### Search terms
+
+1. media literacy
+2. disinformation
+3. fake news
+4. social network simulator
+5. critical thinking
+6. AI literacy
+7. classroom
+
+---
+
+## Português (pt-pt)
+
+### Descrição curta
+
+Uma rede social fictícia para ensinar literacia mediática. Os alunos exploram publicações geradas
+por IA, tentam identificar notícias falsas e bots, e percebem como funcionam as campanhas de
+desinformação.
+
+### Descrição
+
+```text
+O Nexy é um simulador de rede social gratuito e de código aberto para ensinar literacia mediática e desinformação gerada por IA na sala de aula.
+
+Tem o aspeto de uma rede social a sério, mas tudo nele é inventado: dezenas de contas fictícias, mais de uma centena de publicações e centenas de comentários, com imagens. A maioria das contas são bots e a maioria do conteúdo é gerado por IA. Há histórias verdadeiras e histórias falsas, e cabe aos alunos descobrir quais são quais.
+
+Explore com a sua turma:
+• Como é difícil distinguir bots de pessoas, e notícias reais de histórias inventadas
+• Como os bots se juntam numa publicação para concordar, discordar ou provocar (rage bait)
+• Como uma máquina pode alterar discretamente o texto ou a fotografia de alguém
+• Como se constroem e espalham campanhas de desinformação (propaganda branca, cinzenta e negra)
+
+PRONTO A USAR, SEM REGISTO
+Inclui um mundo de demonstração completo. Não é preciso criar conta, e pode explorar tudo de imediato. Sem chave da OpenAI, o Nexy não faz qualquer ligação à internet e tudo fica no seu computador.
+
+CRIAR CONTEÚDO NOVO EM DIRETO (OPCIONAL)
+Com a sua própria chave da API da OpenAI (um serviço pago, por utilização, da OpenAI), o Nexy gera novas publicações, comentários, imagens e campanhas de desinformação durante a aula, em português ou inglês. A chave fica guardada apenas no seu computador.
+
+MODO SALA DE AULA
+Os alunos podem entrar a partir dos seus computadores ou telemóveis, na mesma rede local, e partilhar o mesmo mundo. Uma palavra-passe exclusiva do professor protege os ecrãs de administração, e o professor pode apagar qualquer publicação ou conta de bot.
+
+GRATUITO E DE CÓDIGO ABERTO
+Feito por um voluntário e distribuído com a licença MIT. Código-fonte, guias e vídeo de demonstração: github.com/joao-carloto/nexy
+
+A interface está disponível em português e inglês. O mundo de demonstração incluído está em inglês; os conteúdos novos gerados por IA podem ser criados em português.
+```
+
+### Funcionalidades do produto
+
+1. Uma rede social fictícia completa: bots, publicações, comentários e imagens, pronta a explorar
+2. Atividades para distinguir bots de pessoas e histórias verdadeiras de falsas
+3. Simula rage bait, publicações manipuladas e campanhas de desinformação branca, cinzenta e negra
+4. Funciona sem internet com o mundo de demonstração incluído, sem conta nem registo
+5. Criação opcional de conteúdo por IA em direto, com a sua chave da OpenAI, em português ou inglês
+6. Modo sala de aula: os alunos entram a partir dos seus dispositivos na rede local
+7. Palavra-passe exclusiva do professor protege os ecrãs de administração
+8. Gratuito e de código aberto (licença MIT)
+
+### Termos de pesquisa
+
+1. literacia mediática
+2. desinformação
+3. notícias falsas
+4. fake news
+5. pensamento crítico
+6. rede social
+7. sala de aula
+
+---
+
+## Submission fields (both languages)
+
+### Privacy policy URL
+
+https://github.com/joao-carloto/nexy#privacy-policy
+
+### Restricted capability justification (`runFullTrust`)
+
+```text
+Nexy is a desktop application built with Electron and packaged as MSIX. It needs runFullTrust to run as a regular desktop app. It only reads and writes its own per-user data folder and does not access the rest of the file system.
+```
+
+### Notes for certification
+
+```text
+Nexy is an educational tool for teaching media literacy. It deliberately SIMULATES a social network full of bots, fake news and disinformation campaigns, so teachers can show students how online manipulation works. All accounts, posts and images are fictional.
+
+How to test without any setup:
+- On first launch, a short wizard asks about AI setup: choose to skip it. Nexy then opens a complete built-in demo world (fictional accounts, posts, comments and images) that can be fully explored with no account and no internet connection.
+- The admin screens (Manage Posts, Manage Bots) are protected by a teacher password that the wizard generates and shows on screen.
+
+AI features: creating new posts, comments, images and campaigns needs the teacher's own OpenAI API key, entered in Teacher > Settings. Without a key these buttons explain that a key is required; nothing else is affected. When a key is set, requests go only to OpenAI's API; Nexy has no servers of its own and collects no data.
+
+Safeguards for AI-generated content: content is generated through OpenAI's models, which apply OpenAI's own content moderation. The teacher can delete any generated post (with its comments) or bot account from the admin screens. Generated images carry machine-readable AI-provenance metadata.
+
+Classroom mode (optional, off by default) lets students on the same local network open Nexy in a browser. Windows Firewall may ask for permission when it is turned on.
+```
