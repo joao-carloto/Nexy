@@ -1,5 +1,8 @@
 # Microsoft Store listing
 
+Store ID: `9N9980J3KSJK` · web: https://apps.microsoft.com/detail/9N9980J3KSJK · deep link:
+`ms-windows-store://pdp/?productid=9N9980J3KSJK` (both work only once the app is live).
+
 Texts for the Nexy Store submission in Partner Center (app: **Nexy - Media Literacy**), kept here so
 each new submission reuses them instead of rewriting from scratch. Paste each block into the field
 of the same name under **Store listings** for the matching language.
@@ -8,7 +11,10 @@ Before pasting, check that the facts still hold for the version being submitted:
 
 - The built-in demo world is **English only** (`resources/seed/en`). If a Portuguese seed ships,
   update the last paragraph of both descriptions.
-- AI-generated content follows the interface language (English or Portuguese).
+- AI-generated content can be English or Portuguese, but the language is not always the interface
+  language: new bot posts and rewritten student posts use the interface language at creation time;
+  bot comments and replies use the language stored on the post; campaign (PsyOp) posts follow the
+  language the objective and target are typed in.
 - Teachers can delete posts (with their comments) and bot accounts, but not individual comments.
 - No OpenAI prices are quoted on purpose: they change. Keep it as "paid, pay-as-you-go".
 
@@ -138,15 +144,25 @@ A interface está disponível em português e inglês. O mundo de demonstração
 
 ### Privacy policy URL
 
-https://github.com/joao-carloto/nexy#privacy-policy
+https://github.com/joao-carloto/Nexy#privacy-policy
+
+### Publishing hold
+
+Submission options → **Don't publish this submission until I select Publish now**, so the app only
+goes live once the GitHub release (tag, installer, README Store link) is ready too.
 
 ### Restricted capability justification (`runFullTrust`)
 
+The field takes at most 500 characters (this text is 397).
+
 ```text
-Nexy is a desktop application built with Electron and packaged as MSIX. It needs runFullTrust to run as a regular desktop app. It only reads and writes its own per-user data folder and does not access the rest of the file system.
+Electron desktop app packaged as MSIX; runFullTrust is needed to run it as a regular desktop app. It serves its UI from a local web server on 127.0.0.1 (reachable on the local network only if the teacher enables classroom mode). It writes only to its own per-user data folder and reads other files only when the user picks an image to upload. No services, drivers, startup tasks or system changes.
 ```
 
 ### Notes for certification
+
+Paste on the **Additional Testing Information** page (linked from Submission options), not on
+Submission options itself.
 
 ```text
 Nexy is an educational tool for teaching media literacy. It deliberately SIMULATES a social network full of bots, fake news and disinformation campaigns, so teachers can show students how online manipulation works. All accounts, posts and images are fictional.
