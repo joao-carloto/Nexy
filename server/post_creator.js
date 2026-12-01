@@ -123,9 +123,16 @@ async function createAIPost({
   // Pre-generate postId so DB id and image filename stay aligned (<id>.png).
   const provisionalPostId = generateGUID(11);
   await generateImage(
-    `Create a amateur-looking square photo inspired by this text: "${removeEmojis(removeHashtags(postText))}". 
-    The photo should look like it was taken casually with a smartphone by a regular person, 
-    slightly imperfect framing, natural lighting, not too much saturation, no professional editing or filters.`,
+    `Create a square photo inspired by this social media post: "${removeEmojis(removeHashtags(postText))}".
+    Match the photo's quality and style to who would plausibly have posted it:
+    - A regular person sharing a personal moment, opinion or rumour: a casual smartphone snapshot,
+      slightly imperfect framing, natural lighting, no professional editing or filters.
+    - A brand, shop or small business promoting something: a decent, well-lit product or venue photo,
+      reasonably composed but not a glossy studio shot.
+    - An institution, government body, company, news outlet or official announcement: a clean,
+      professional photo with good composition, sharp focus and even lighting, like a press or
+      official communications image.
+    Choose the single style that best fits the post's tone and apparent source, and keep it realistic.`,
     provisionalPostId
   );
 
