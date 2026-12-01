@@ -581,12 +581,16 @@ select {
   width: 100%;
 }
 
+/* Sized to the longest option in the active language (e.g. "Sim, Por Favor"
+   is wider than "Yes Please"), never narrower than the original fixed width. */
 #commentTone {
-  width: 110px;
+  width: auto;
+  min-width: 110px;
 }
 
 #isFakeNews {
-  width: 130px;
+  width: auto;
+  min-width: 130px;
 }
 
 select:focus {
