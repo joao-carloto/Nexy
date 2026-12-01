@@ -203,6 +203,17 @@ if (!gotSingleInstanceLock) {
       }
     });
 
+    // Esc leaves full screen. On Windows the menu bar is hidden in full screen,
+    // so without this the only way out is F11, which most teachers won't know.
+    // Only intercepted while in full screen, so the page's own Esc handling
+    // (closing popups, etc.) keeps working normally otherwise.
+    mainWindow.webContents.on('before-input-event', (event, input) => {
+      if (input.type === 'keyDown' && input.key === 'Escape' && mainWindow.isFullScreen()) {
+        event.preventDefault();
+        mainWindow.setFullScreen(false);
+      }
+    });
+
     mainWindow.on('close', () => {
       const bounds = mainWindow.getBounds();
       const zoomLevel = mainWindow.webContents.getZoomLevel();
