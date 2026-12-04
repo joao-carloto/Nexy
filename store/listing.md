@@ -146,6 +146,27 @@ A interface está disponível em português e inglês. O mundo de demonstração
 
 https://github.com/joao-carloto/Nexy#privacy-policy
 
+### What's new in this version
+
+Per-language field under **Store listings** (up to 1,500 characters). Only shown for updates, so
+leave it empty on a first submission. Newest version first; paste only the current one.
+
+#### 0.0.6
+
+English (en-us):
+
+```text
+- Fixed an error message ("SQLITE_BUSY: database is locked") that could appear the first time Nexy was opened after installing.
+- Clearer guidance when no OpenAI API key is set: pages that create posts, comments, campaigns or bots now explain that a key is needed and where to add it (Teacher > Settings), with a button that opens the settings directly. Students are told to ask their teacher.
+```
+
+Português (pt-pt):
+
+```text
+- Corrigida uma mensagem de erro ("SQLITE_BUSY: database is locked") que podia aparecer na primeira vez que o Nexy era aberto depois de instalado.
+- Indicações mais claras quando não há uma chave da API da OpenAI: as páginas que criam posts, comentários, campanhas ou bots explicam agora que é precisa uma chave e onde a adicionar (Professor > Definições), com um botão que abre as definições diretamente. Os alunos são aconselhados a pedir ao professor.
+```
+
 ### Publishing hold
 
 Submission options → **Don't publish this submission until I select Publish now**, so the app only
