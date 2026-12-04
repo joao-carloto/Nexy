@@ -14,6 +14,7 @@ import { getRandomUserIdFromDB } from './utils.js';
 import { createUserImage } from './image_creator.js';
 import { randomPersona } from './random_persona.mjs';
 import { isAIAvailable } from './openai_client.mjs';
+import { configureConnection } from './db_setup.mjs';
 import {
   PUBLIC_DIR,
   PUBLIC_HTML_DIR,
@@ -44,14 +45,8 @@ export const db = new sqlite3.Database(DB_PATH, (err) => {
     console.error('Error opening database:', err.message);
   } else {
     console.log('Database opened successfully');
-    // This file is opened by three separate connections (app.mjs, utils.js,
-    // post_creator.js), all racing to open it at startup. busy_timeout MUST be
-    // set before journal_mode: switching a database INTO WAL mode takes a
-    // brief exclusive lock, which is often already held by one of the other
-    // two connections -- without busy_timeout already in effect, sqlite3 fails
-    // immediately with SQLITE_BUSY instead of waiting (reproduced in testing).
-    db.run('PRAGMA busy_timeout = 5000');
-    db.run('PRAGMA journal_mode = WAL');
+    // busy_timeout + WAL, with SQLITE_BUSY handled: see server/db_setup.mjs.
+    configureConnection(db, 'app');
   }
 });
 

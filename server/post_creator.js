@@ -12,6 +12,7 @@ import {
   assertValidImageFile,
 } from './image_creator.js';
 import { AI_COMPOSITE } from './ai_provenance.mjs';
+import { configureConnection } from './db_setup.mjs';
 import { getRandomElement, getRandomBoolean, getRandomUserIdFromDB } from './utils.js';
 import {
   createPostText,
@@ -37,10 +38,8 @@ import {
 // - /create_psyop_post -> createPsyopPost
 
 const db = new sqlite3.Database(DB_PATH);
-// busy_timeout MUST be set before journal_mode -- see the matching comment in
-// server/utils.js for why (three connections race to open this same file).
-db.run('PRAGMA busy_timeout = 5000');
-db.run('PRAGMA journal_mode = WAL');
+// busy_timeout + WAL, with SQLITE_BUSY handled: see server/db_setup.mjs.
+configureConnection(db, 'post_creator');
 
 // Generate a random alphanumeric GUID with specified length
 function generateGUID(length) {

@@ -134,6 +134,30 @@ async function recompressImages() {
 // shipped deleted test posts and missed new bots. So: first checkpoint the
 // WAL into the main file (which also keeps the committed file current),
 // then VACUUM INTO, which reads through SQLite and so always sees every change.
+// VACUUM INTO always writes a rollback-journal database, whatever the source's
+// mode. Ship the seed already in WAL (a setting stored in the file header):
+// otherwise, on a teacher's first launch, the server's three connections race
+// to convert it and one of them hits SQLITE_BUSY (see server/db_setup.mjs).
+// Closing the only connection checkpoints and deletes the -wal/-shm files, so
+// the bundle stays a single file.
+function setWalMode(dbFile) {
+  return new Promise((resolve, reject) => {
+    const db = new sqlite3.Database(dbFile, (err) => {
+      if (err) return reject(err);
+      db.get('PRAGMA journal_mode = WAL', (wErr, row) => {
+        db.close((closeErr) => {
+          if (wErr) return reject(wErr);
+          if (closeErr) return reject(closeErr);
+          if (!row || String(row.journal_mode).toLowerCase() !== 'wal') {
+            return reject(new Error(`Seed database did not switch to WAL (got ${row && row.journal_mode})`));
+          }
+          resolve();
+        });
+      });
+    });
+  });
+}
+
 function vacuumDatabase() {
   return new Promise((resolve, reject) => {
     if (fs.existsSync(OUTPUT_DB)) fs.unlinkSync(OUTPUT_DB);
@@ -148,7 +172,7 @@ function vacuumDatabase() {
           db.close((closeErr) => {
             if (vErr) return reject(vErr);
             if (closeErr) return reject(closeErr);
-            resolve();
+            setWalMode(OUTPUT_DB).then(resolve, reject);
           });
         });
       });

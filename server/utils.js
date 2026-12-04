@@ -1,15 +1,10 @@
 import sqlite3 from 'sqlite3';
 import { DB_PATH } from './paths.mjs';
+import { configureConnection } from './db_setup.mjs';
 
 const db = new sqlite3.Database(DB_PATH);
-// busy_timeout MUST be set before journal_mode: switching a database INTO WAL
-// mode takes a brief exclusive lock, and with three independent connections
-// (this file, app.mjs, post_creator.js) racing to open the same file at
-// startup, that lock is often already held by one of the others. Without a
-// busy_timeout already in effect, sqlite3 fails immediately with
-// SQLITE_BUSY instead of waiting -- reproduced during testing.
-db.run('PRAGMA busy_timeout = 5000');
-db.run('PRAGMA journal_mode = WAL');
+// busy_timeout + WAL, with SQLITE_BUSY handled: see server/db_setup.mjs.
+configureConnection(db, 'utils');
 
 // Must match DELETED_USER_ID in server/app.mjs: the reserved placeholder author
 // that a deleted bot's posts/comments get reassigned to. Never eligible to be

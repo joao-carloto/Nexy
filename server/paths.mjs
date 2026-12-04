@@ -1,6 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { ensureWalMode } from './db_setup.mjs';
 
 // __dirname-based resolution only: never path.resolve() / process.cwd(), which
 // break as soon as the app is launched from outside the repo root (e.g. packaged
@@ -57,3 +58,10 @@ export function ensureDataDirs() {
 // always happens at the first import of paths.mjs, before any of those DB
 // handles are constructed, regardless of import order.
 ensureDataDirs();
+
+// Same reasoning, for the database's WAL mode: switch it once, here, on a
+// single connection, before app.mjs/utils.js/post_creator.js open theirs.
+// Top-level await makes every importer of this module wait for it. Racing
+// three connections to do the conversion caused a SQLITE_BUSY crash on first
+// launch (see server/db_setup.mjs). Never rejects.
+await ensureWalMode(DB_PATH);
