@@ -145,5 +145,11 @@
     "userIdLabel": "User ID:",
     "descriptionLabel": "Description:",
     "loadAnother": "Load Another Bot"
+  },
+  "aiSetup": {
+    "title": "AI content creation isn't set up yet",
+    "teacher": "Creating new posts, comments, PsyOps and bots needs an OpenAI API key. Add yours in Teacher > Settings, in the menu bar at the top of the Nexy window. Everything already in Nexy works without one.",
+    "student": "Creating new content needs an OpenAI API key, and none has been added to this Nexy yet. Ask your teacher to add one. You can still explore everything that's already here.",
+    "openSettings": "Open Settings"
   }
 }

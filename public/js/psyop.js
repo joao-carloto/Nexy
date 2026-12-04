@@ -1,6 +1,8 @@
 document.addEventListener('DOMContentLoaded', function () {
   const form = document.getElementById('psyopForm');
   if (!form) return;
+  // Explain up front when PsyOps can't be generated (no OpenAI key).
+  window.NexyAI.init({ anchor: '#psyopForm' });
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -28,7 +30,11 @@ document.addEventListener('DOMContentLoaded', function () {
         const result = await response.json();
         window.location.href = `/post.html?id=${result.postId}`;
       } else {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({}));
+        if (window.NexyAI.isNotConfigured(response, errorData)) {
+          window.NexyAI.showNotConfigured();
+          return;
+        }
         alert('Failed to create PsyOp post: ' + (errorData.error || response.statusText));
       }
     } catch (error) {

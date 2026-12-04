@@ -73,7 +73,11 @@ document.getElementById('create-bot-form').addEventListener('submit', async (e) 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId, fullName, description }), // countryRegion commented out for now
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
+    if (window.NexyAI.isNotConfigured(response, data)) {
+      window.NexyAI.showNotConfigured();
+      return;
+    }
     if (response.ok) {
       document.getElementById('create-bot-form').reset();
       // Keep newly-created bot as active persona for downstream pages.
@@ -89,5 +93,8 @@ document.getElementById('create-bot-form').addEventListener('submit', async (e) 
     loadingOverlay.classList.add('hidden');
   }
 });
+
+// Explain up front when bots can't be created (no OpenAI key).
+window.NexyAI.init({ anchor: '#create-bot-form' });
 
 loadBots();

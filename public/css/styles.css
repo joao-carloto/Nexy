@@ -581,6 +581,66 @@ select {
   width: 100%;
 }
 
+/* "AI content creation isn't set up yet" notice, inserted above generator
+   forms by public/js/ai_availability.js when no OpenAI key is configured. */
+.ai-notice {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 800px;
+  margin: 8px auto 16px;
+  padding: 16px 20px;
+  color: #f4f3f1;
+  background: rgba(59, 143, 212, 0.14);
+  border: 1px solid rgba(116, 187, 238, 0.35);
+  border-left: 4px solid var(--accent-light);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.ai-notice-title {
+  margin: 0 0 6px;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.ai-notice-text {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.ai-notice-button {
+  margin-top: 12px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ai-notice-button:hover {
+  background: var(--accent-hover);
+}
+
+.ai-notice-button[hidden] {
+  display: none;
+}
+
+.ai-notice-flash {
+  animation: ai-notice-flash 1.2s ease-out;
+}
+
+@keyframes ai-notice-flash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(116, 187, 238, 0.8);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(116, 187, 238, 0);
+  }
+}
+
 /* Sized to the longest option in the active language (e.g. "Sim, Por Favor"
    is wider than "Yes Please"), never narrower than the original fixed width. */
 #commentTone {

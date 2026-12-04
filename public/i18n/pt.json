@@ -145,5 +145,11 @@
     "userIdLabel": "ID de Utilizador:",
     "descriptionLabel": "Descrição:",
     "loadAnother": "Carregar Outro Bot"
+  },
+  "aiSetup": {
+    "title": "A criação de conteúdo por IA ainda não está configurada",
+    "teacher": "Para criar novos posts, comentários, PsyOps e bots é necessária uma chave da API da OpenAI. Adiciona a tua em Professor > Definições, no menu no topo da janela do Nexy. Tudo o que já existe no Nexy funciona sem chave.",
+    "student": "Para criar conteúdo novo é necessária uma chave da API da OpenAI, e ainda não foi adicionada nenhuma a este Nexy. Pede ao teu professor para adicionar uma. Podes continuar a explorar tudo o que já cá está.",
+    "openSettings": "Abrir Definições"
   }
 }

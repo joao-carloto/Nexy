@@ -165,6 +165,11 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        if (window.NexyAI.isNotConfigured(response, errorData)) {
+          window.NexyAI.showNotConfigured();
+          return;
+        }
         throw new Error('Failed to generate comment');
       }
 
@@ -233,6 +238,11 @@ document.addEventListener('DOMContentLoaded', () => {
         commentText.value = ''; // Clear the comment text
         loadPost(); // Reload the post to show the new comment
       } else {
+        const errorData = await response.json().catch(() => ({}));
+        if (window.NexyAI.isNotConfigured(response, errorData)) {
+          window.NexyAI.showNotConfigured();
+          return;
+        }
         throw new Error('Failed to add comment: ' + response.statusText);
       }
     } catch (error) {
@@ -242,6 +252,9 @@ document.addEventListener('DOMContentLoaded', () => {
       hideLoadingOverlay();
     }
   }
+
+  // Explain up front when comments can't be generated (no OpenAI key).
+  window.NexyAI.init({ anchor: '#commentForm' });
 
   // Attach event listeners
   addBotCommentButton.addEventListener('click', generateAndAddComment);

@@ -746,6 +746,9 @@ app.get('/bots', (req, res) => {
 // Used by: bot creation form in public/js/manage_bots.js.
 app.post('/bots', async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ error: 'Forbidden' });
+  // The profile picture is always AI-generated, so a bot can't be created
+  // without a key even when every text field is filled in.
+  if (!isAIAvailable()) return res.status(503).json({ error: 'ai_not_configured' });
   let { userId, fullName, description, countryRegion } = req.body;
 
   // Validate character limits

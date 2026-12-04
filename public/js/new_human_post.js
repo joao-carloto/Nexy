@@ -1,3 +1,6 @@
+// Explain up front when the bot replies can't be generated (no OpenAI key).
+window.NexyAI.init({ anchor: '#postForm' });
+
 // Client-side guard: current UX requires image selection before submit.
 document.getElementById('postForm').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -46,9 +49,13 @@ document.getElementById('postForm').addEventListener('submit', async (event) => 
       body: formData,
     });
 
-    const result = await response.json();
+    const result = await response.json().catch(() => ({}));
 
     if (!response.ok) {
+      if (window.NexyAI.isNotConfigured(response, result)) {
+        window.NexyAI.showNotConfigured();
+        return;
+      }
       throw new Error(result.error || 'Failed to create post');
     }
 

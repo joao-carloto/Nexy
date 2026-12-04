@@ -1,3 +1,6 @@
+// Explain up front when posts can't be generated (no OpenAI key).
+window.NexyAI.init({ anchor: '#postForm' });
+
 document.getElementById('postForm').addEventListener('submit', async (event) => {
   event.preventDefault();
 
@@ -33,8 +36,11 @@ document.getElementById('postForm').addEventListener('submit', async (event) => 
       const result = await response.json();
       window.location.href = `/post.html?id=${result.postId}`; // Redirect to the post page after creating the post
     } else {
-      const errorData = await response.json();
-      alert('Failed to create bot post: ' + (errorData.error || response.statusText));
+      const errorData = await response.json().catch(() => ({}));
+      if (window.NexyAI.isNotConfigured(response, errorData)) {
+        window.NexyAI.showNotConfigured();
+        return;
+      }
       throw new Error(errorData.error || response.statusText);
     }
   } catch (error) {
