@@ -9,14 +9,18 @@ of the same name under **Store listings** for the matching language.
 
 Before pasting, check that the facts still hold for the version being submitted:
 
-- The built-in demo world is **English only** (`resources/seed/en`). If a Portuguese seed ships,
-  update the last paragraph of both descriptions.
+- The built-in demo world (`resources/seed/en`) is **mostly English**, with a few Portuguese posts
+  (9 of 62 in 0.0.7). The descriptions quote "around sixty posts": update that and the last
+  paragraph of both descriptions if the demo world changes a lot, or if a Portuguese seed ships.
 - AI-generated content can be English or Portuguese, but the language is not always the interface
   language: new bot posts and rewritten student posts use the interface language at creation time;
   bot comments and replies use the language stored on the post; campaign (PsyOp) posts follow the
   language the objective and target are typed in.
 - Teachers can delete posts (with their comments) and bot accounts, but not individual comments.
-- No OpenAI prices are quoted on purpose: they change. Keep it as "paid, pay-as-you-go".
+- OpenAI prices change, so the descriptions quote only a rough upper bound: under one cent
+  (US$0.01 / 0,01 €) per new post. Re-check it if Nexy switches models or image quality. As of
+  2026-12, a bot post costs about US$0.007: one low-quality 1024×1024 image (~US$0.006) plus
+  under US$0.001 of text.
 
 Partner Center limits: description up to 10,000 characters, up to 20 product features of 200
 characters each, up to 7 search terms.
@@ -35,7 +39,7 @@ spot fake news and bots, and see how disinformation campaigns work.
 ```text
 Nexy is a free, open-source social network simulator for teaching media literacy and AI disinformation in the classroom.
 
-It looks and feels like a real social network, but everything in it is invented: dozens of fictional accounts, over a hundred posts and hundreds of comments, pictures included. Most accounts are bots and most content is AI-generated. Some stories are true, some are fake, and it's up to your students to tell which.
+It looks and feels like a real social network, but everything in it is invented: dozens of fictional accounts, around sixty posts and hundreds of comments, pictures included. Most accounts are bots and most content is AI-generated. Some stories are true, some are fake, and it's up to your students to tell which.
 
 Explore with your class:
 • How hard it is to tell bots from people, and real news from made-up stories
@@ -47,7 +51,7 @@ READY TO USE, NO SIGN-UP
 A complete demo world comes built in. There's no account to create, and everything can be explored straight away. Without an OpenAI key, Nexy makes no internet connections at all and everything stays on your computer.
 
 CREATE NEW CONTENT LIVE (OPTIONAL)
-With your own OpenAI API key (a paid, pay-as-you-go service from OpenAI), Nexy can generate new posts, comments, images and disinformation campaigns during the lesson, in English or Portuguese. Your key is stored only on your computer.
+With your own OpenAI API key (a paid, pay-as-you-go service from OpenAI), Nexy can generate new posts, comments, images and disinformation campaigns during the lesson, in English or Portuguese. At current OpenAI prices, a new post typically costs less than US$0.01 (one cent), so a whole lesson usually costs a few cents. Your key is stored only on your computer.
 
 CLASSROOM MODE
 Students can join from their own computers or phones on the same local network and share the same world. A teacher-only password keeps the admin screens away from students, and the teacher can delete any post or bot account.
@@ -55,7 +59,7 @@ Students can join from their own computers or phones on the same local network a
 FREE AND OPEN SOURCE
 Made by a volunteer and released under the MIT license. Source code, guides and a demo video: github.com/joao-carloto/nexy
 
-The interface is available in English and Portuguese. The built-in demo world is in English.
+The interface is available in English and Portuguese. The built-in demo world is mostly in English, with a few posts in Portuguese.
 ```
 
 ### Product features
@@ -94,7 +98,7 @@ desinformação.
 ```text
 O Nexy é um simulador de rede social gratuito e de código aberto para ensinar literacia mediática e desinformação gerada por IA na sala de aula.
 
-Tem o aspeto de uma rede social a sério, mas tudo nele é inventado: dezenas de contas fictícias, mais de uma centena de publicações e centenas de comentários, com imagens. A maioria das contas são bots e a maioria do conteúdo é gerado por IA. Há histórias verdadeiras e histórias falsas, e cabe aos alunos descobrir quais são quais.
+Tem o aspeto de uma rede social a sério, mas tudo nele é inventado: dezenas de contas fictícias, cerca de sessenta publicações e centenas de comentários, com imagens. A maioria das contas são bots e a maioria do conteúdo é gerado por IA. Há histórias verdadeiras e histórias falsas, e cabe aos alunos descobrir quais são quais.
 
 Explore com a sua turma:
 • Como é difícil distinguir bots de pessoas, e notícias reais de histórias inventadas
@@ -106,7 +110,7 @@ PRONTO A USAR, SEM REGISTO
 Inclui um mundo de demonstração completo. Não é preciso criar conta, e pode explorar tudo de imediato. Sem chave da OpenAI, o Nexy não faz qualquer ligação à internet e tudo fica no seu computador.
 
 CRIAR CONTEÚDO NOVO EM DIRETO (OPCIONAL)
-Com a sua própria chave da API da OpenAI (um serviço pago, por utilização, da OpenAI), o Nexy gera novas publicações, comentários, imagens e campanhas de desinformação durante a aula, em português ou inglês. A chave fica guardada apenas no seu computador.
+Com a sua própria chave da API da OpenAI (um serviço pago, por utilização, da OpenAI), o Nexy gera novas publicações, comentários, imagens e campanhas de desinformação durante a aula, em português ou inglês. Aos preços atuais da OpenAI, cada publicação nova custa normalmente menos de 0,01 € (um cêntimo), por isso uma aula inteira custa poucos cêntimos. A chave fica guardada apenas no seu computador.
 
 MODO SALA DE AULA
 Os alunos podem entrar a partir dos seus computadores ou telemóveis, na mesma rede local, e partilhar o mesmo mundo. Uma palavra-passe exclusiva do professor protege os ecrãs de administração, e o professor pode apagar qualquer publicação ou conta de bot.
@@ -114,7 +118,7 @@ Os alunos podem entrar a partir dos seus computadores ou telemóveis, na mesma r
 GRATUITO E DE CÓDIGO ABERTO
 Feito por um voluntário e distribuído com a licença MIT. Código-fonte, guias e vídeo de demonstração: github.com/joao-carloto/nexy
 
-A interface está disponível em português e inglês. O mundo de demonstração incluído está em inglês; os conteúdos novos gerados por IA podem ser criados em português.
+A interface está disponível em português e inglês. O mundo de demonstração incluído está sobretudo em inglês, com algumas publicações em português; os conteúdos novos gerados por IA podem ser criados em português.
 ```
 
 ### Funcionalidades do produto
@@ -151,6 +155,10 @@ https://github.com/joao-carloto/Nexy#privacy-policy
 Per-language field under **Store listings** (up to 1,500 characters). Only shown for updates, so
 leave it empty on a first submission. Newest version first; paste only the current one.
 
+The text must cover everything since the last version **published in the Store**, not just since
+the previous release: Store users never see versions that were skipped. Published so far: 0.0.5
+(first submission, 2026-12-01). 0.0.6 was never submitted, so its notes are merged into 0.0.7.
+
 #### 0.0.7
 
 English (en-us):
@@ -159,6 +167,8 @@ English (en-us):
 - A refreshed demo world: outdated and repetitive posts were replaced with new ones that show common manipulation techniques, including an old photo passed off as breaking news, a fake school announcement, a giveaway scam, hidden advertising, a misleading statistic, clickbait, engagement bait, an AI-generated image, a fake fact-check, and rumours about exams and video games, plus a few ordinary, true posts.
 - Every post and comment in the demo world now comes from a bot with a profile and picture.
 - The new demo world is used on new installations. Existing installations keep their current posts, so nothing your class created is lost.
+- Fixed an error message ("SQLITE_BUSY: database is locked") that could appear the first time Nexy was opened after installing.
+- Clearer guidance when no OpenAI API key is set: pages that create posts, comments, campaigns or bots now explain that a key is needed and where to add it (Teacher > Settings), with a button that opens the settings directly. Students are told to ask their teacher.
 ```
 
 Português (pt-pt):
@@ -167,9 +177,11 @@ Português (pt-pt):
 - Um mundo de demonstração renovado: publicações desatualizadas e repetidas foram substituídas por novas, que mostram técnicas de manipulação comuns, incluindo uma fotografia antiga apresentada como notícia de última hora, um falso comunicado de uma escola, um sorteio fraudulento, publicidade encoberta, uma estatística enganadora, clickbait, iscos de interação, uma imagem gerada por IA, uma falsa verificação de factos e boatos sobre exames e videojogos, além de algumas publicações banais e verdadeiras.
 - Todas as publicações e comentários do mundo de demonstração vêm agora de um bot com perfil e fotografia.
 - O novo mundo de demonstração é usado em novas instalações. As instalações existentes mantêm as publicações atuais, por isso nada do que a turma criou se perde.
+- Corrigida uma mensagem de erro ("SQLITE_BUSY: database is locked") que podia aparecer na primeira vez que o Nexy era aberto depois de instalado.
+- Indicações mais claras quando não há uma chave da API da OpenAI: as páginas que criam posts, comentários, campanhas ou bots explicam agora que é precisa uma chave e onde a adicionar (Professor > Definições), com um botão que abre as definições diretamente. Os alunos são aconselhados a pedir ao professor.
 ```
 
-#### 0.0.6
+#### 0.0.6 (never submitted; included in 0.0.7 above)
 
 English (en-us):
 
@@ -188,7 +200,8 @@ Português (pt-pt):
 ### Publishing hold
 
 Submission options → **Don't publish this submission until I select Publish now**, so the app only
-goes live once the GitHub release (tag, installer, README Store link) is ready too.
+goes live once the GitHub release and the README Store link are ready too. Since 0.0.7 the GitHub
+release carries no installer, only the release notes and the Store link.
 
 ### Restricted capability justification (`runFullTrust`)
 
