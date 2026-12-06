@@ -151,6 +151,24 @@ https://github.com/joao-carloto/Nexy#privacy-policy
 Per-language field under **Store listings** (up to 1,500 characters). Only shown for updates, so
 leave it empty on a first submission. Newest version first; paste only the current one.
 
+#### 0.0.7
+
+English (en-us):
+
+```text
+- A refreshed demo world: outdated and repetitive posts were replaced with new ones that show common manipulation techniques, including an old photo passed off as breaking news, a fake school announcement, a giveaway scam, hidden advertising, a misleading statistic, clickbait, engagement bait, an AI-generated image, a fake fact-check, and rumours about exams and video games, plus a few ordinary, true posts.
+- Every post and comment in the demo world now comes from a bot with a profile and picture.
+- The new demo world is used on new installations. Existing installations keep their current posts, so nothing your class created is lost.
+```
+
+Português (pt-pt):
+
+```text
+- Um mundo de demonstração renovado: publicações desatualizadas e repetidas foram substituídas por novas, que mostram técnicas de manipulação comuns, incluindo uma fotografia antiga apresentada como notícia de última hora, um falso comunicado de uma escola, um sorteio fraudulento, publicidade encoberta, uma estatística enganadora, clickbait, iscos de interação, uma imagem gerada por IA, uma falsa verificação de factos e boatos sobre exames e videojogos, além de algumas publicações banais e verdadeiras.
+- Todas as publicações e comentários do mundo de demonstração vêm agora de um bot com perfil e fotografia.
+- O novo mundo de demonstração é usado em novas instalações. As instalações existentes mantêm as publicações atuais, por isso nada do que a turma criou se perde.
+```
+
 #### 0.0.6
 
 English (en-us):
