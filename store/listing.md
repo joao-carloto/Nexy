@@ -159,6 +159,20 @@ The text must cover everything since the last version **published in the Store**
 the previous release: Store users never see versions that were skipped. Published so far: 0.0.5
 (first submission, 2026-12-01). 0.0.6 was never submitted, so its notes are merged into 0.0.7.
 
+#### 0.0.8
+
+English (en-us):
+
+```text
+- Classroom mode now works without any firewall setup. Nexy adds the Windows Firewall permission it needs when it's installed or updated, so students on the same network can connect straight away, and the permission is removed if Nexy is uninstalled.
+```
+
+Português (pt-pt):
+
+```text
+- O modo sala de aula passa a funcionar sem configurar a firewall. O Nexy adiciona a permissão de que precisa na Firewall do Windows ao ser instalado ou atualizado, para que os alunos na mesma rede se liguem de imediato, e essa permissão é removida se o Nexy for desinstalado.
+```
+
 #### 0.0.7
 
 English (en-us):
