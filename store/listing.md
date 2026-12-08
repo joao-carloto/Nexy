@@ -227,5 +227,5 @@ AI features: creating new posts, comments, images and campaigns needs the teache
 
 Safeguards for AI-generated content: content is generated through OpenAI's models, which apply OpenAI's own content moderation. The teacher can delete any generated post (with its comments) or bot account from the admin screens. Generated images carry machine-readable AI-provenance metadata.
 
-Classroom mode (optional, off by default) lets students on the same local network open Nexy in a browser. Windows Firewall may ask for permission when it is turned on.
+Classroom mode (optional, off by default) lets students on the same local network open Nexy in a browser. For this, the package declares an inbound TCP firewall rule for Nexy.exe (windows.firewallRules), so teachers don't have to configure Windows Firewall by hand. The rule is tied to the program rather than a port because Nexy's local server uses a random free port on each start. While classroom mode is off the server only listens on 127.0.0.1, so the rule allows no outside connections.
 ```

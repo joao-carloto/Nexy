@@ -130,24 +130,67 @@ spend in total. Setting a spending limit on your OpenAI account is what actually
 
 #### Windows Firewall
 
-The first time you turn on classroom mode, Windows may show a firewall prompt asking whether to
-allow Nexy to communicate on the network. Allow access for **Private networks** (your home
-Wi-Fi) and **Domain networks** (a school's managed network, if applicable).
+You don't need to change any firewall settings yourself. When Nexy is installed from the Microsoft
+Store, Windows adds a firewall rule that lets students on your network reach it. The rule is kept
+up to date whenever the Store updates Nexy, and is removed if you uninstall it.
 
-Nexy picks a different port every time it starts, so a firewall rule tied to one specific port
-stops working after a restart. If you need to add the rule manually instead of relying on the
-automatic prompt: search **"Defender"** on the Windows search bar → select **Windows Defender
-Firewall** → click **Allow an app or feature through Windows Defender Firewall** → find **Nexy**
-in the list (or **Allow another app...** and browse to its `.exe` if it's not listed — right-click
-the Nexy shortcut on the Start menu or Desktop → **Open file location** to find it) → check the
-**Private** and **Domain** columns.
+If you installed Nexy before this was added, update it: open the **Microsoft Store** app →
+**Library** → **Get updates**.
 
-<img src="public/images/defender_config.png" alt="Windows Defender Firewall allowed apps screen with Nexy checked for Domain, Private, and Public" width="700" />
+This is safe: while classroom mode is off, Nexy only accepts connections from the computer it's
+installed on, whatever the firewall allows. With classroom mode on, only devices already on the
+same local network can reach Nexy's address; it's never exposed to the wider internet.
 
-Windows sometimes categorizes home and school networks as **Public** rather than **Private**, even
-though they're networks you trust, so if Nexy still isn't reachable after the steps above,
-reclassify it manually or go back and also check the **Public** column for Nexy. This is safe to do: only devices already on the same network can reach Nexy's address, so allowing Public here doesn't expose Nexy to the
-wider internet.
+If students still can't open the address shown in Settings:
+
+- **Check that they're on the same network as you.** A phone on mobile data, or a laptop on a
+  different Wi-Fi network (for example a school's guest network versus the staff network), can't
+  reach Nexy.
+- **Guest Wi-Fi networks often block devices from talking to each other.** If everyone, including
+  you, is on a guest network, try a different network or ask your IT staff.
+- **Another security program may have its own firewall.** Some antivirus suites (Norton, McAfee,
+  Bitdefender, ESET and others) replace or add to Windows Defender Firewall. Allow Nexy in that
+  program's settings too.
+- **School-managed computers.** Your IT department may have set Windows to ignore firewall rules
+  that apps add for themselves. If so, ask them to allow Nexy; the section below is for them.
+
+#### For IT staff: allowing Nexy through a managed firewall
+
+Nexy runs a small web server inside the app. In classroom mode it listens for incoming **TCP**
+connections on a **random port that changes every time Nexy starts**, so a rule must be tied to
+the program, not to a port. No UDP or outbound rule is needed.
+
+The Store version ships a package firewall rule (an MSIX `windows.firewallRules` extension) for
+`Nexy.exe`, inbound TCP, all profiles. If your policy doesn't merge local rules (*Apply local
+firewall rules: No* in Group Policy, or the matching Intune setting), Windows ignores that rule.
+You then need to either allow local rule merging on the teachers' computers, or allow the program
+in your central firewall policy.
+
+Store apps are installed under the protected folder `C:\Program Files\WindowsApps`, in a folder
+whose name includes the version, for example:
+
+```
+C:\Program Files\WindowsApps\JooCarloto.Nexy-MediaLiteracy_0.0.7.0_x64__r0t6qxqnm52ht\app\Nexy.exe
+```
+
+**That folder name changes with every update**, and firewall program paths don't accept
+wildcards, so a centrally managed rule has to be updated to the new path after each Nexy update.
+To get the current path on a computer where Nexy is installed:
+
+```powershell
+Join-Path (Get-AppxPackage -AllUsers JooCarloto.Nexy-MediaLiteracy).InstallLocation 'app\Nexy.exe'
+```
+
+On a single unmanaged computer where the automatic rule is missing (for example a copy of Nexy
+that hasn't been updated yet), this script, run in PowerShell as Administrator, creates the rule
+for the installed version. Re-run it after each Nexy update:
+
+```powershell
+$pkg = Get-AppxPackage -AllUsers JooCarloto.Nexy-MediaLiteracy
+$exe = Join-Path $pkg.InstallLocation 'app\Nexy.exe'
+Get-NetFirewallRule -DisplayName 'Nexy classroom mode' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+New-NetFirewallRule -DisplayName 'Nexy classroom mode' -Direction Inbound -Action Allow -Protocol TCP -Program $exe -Profile Any
+```
 
 ### Uninstalling Nexy
 
