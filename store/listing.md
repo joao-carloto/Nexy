@@ -157,8 +157,8 @@ leave it empty on a first submission. Newest version first; paste only the curre
 
 The text must cover everything since the last version **published in the Store**, not just since
 the previous release: Store users never see versions that were skipped. Published so far: 0.0.5
-(first submission, 2026-12-01) and 0.0.7. 0.0.6 was never submitted, so its notes are merged into
-0.0.7.
+(first submission, 2026-12-01), 0.0.7 and 0.0.8 (2026-12-08). 0.0.6 was never submitted, so its
+notes are merged into 0.0.7.
 
 #### 0.0.8
 
