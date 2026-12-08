@@ -219,10 +219,10 @@ release carries no installer, only the release notes and the Store link.
 
 ### Restricted capability justification (`runFullTrust`)
 
-The field takes at most 500 characters (this text is 397).
+The field takes at most 500 characters (this text is 491).
 
 ```text
-Electron desktop app packaged as MSIX; runFullTrust is needed to run it as a regular desktop app. It serves its UI from a local web server on 127.0.0.1 (reachable on the local network only if the teacher enables classroom mode). It writes only to its own per-user data folder and reads other files only when the user picks an image to upload. No services, drivers, startup tasks or system changes.
+Electron desktop app packaged as MSIX; runFullTrust is needed to run it as a regular desktop app. It serves its UI from a local web server on 127.0.0.1 (reachable on the local network only if the teacher enables classroom mode). It writes only to its own per-user data folder and reads other files only when the user picks an image to upload. No services, drivers or startup tasks. Its only system change is a manifest-declared inbound firewall rule for classroom mode, removed on uninstall.
 ```
 
 ### Notes for certification
