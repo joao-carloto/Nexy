@@ -369,23 +369,7 @@ Related server-only routes:
 
 </details>
 
-## Code signing policy
-
-Windows release binaries (`Nexy-Setup-*.exe`) are built automatically by
-[GitHub Actions](.github/workflows/build-windows.yml) from the source code in this repository.
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).
-
-Team roles:
-
-- Committers and reviewers: [João Carloto](https://github.com/joao-carloto)
-- Approvers: [João Carloto](https://github.com/joao-carloto)
-
-Every signing request is approved manually by an approver. Changes from people outside the team
-are reviewed by a team member before they are merged.
-
-### Privacy policy
+## Privacy policy
 
 This program will not transfer any information to other networked systems unless specifically
 requested by the user or the person installing or operating it.
