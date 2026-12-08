@@ -51,13 +51,6 @@ Everything else is fully explorable in the ready-made demo world with no key at 
 
 ## For Teachers or School IT staff: Install and Use It
 
-[<img src="public/images/nexy_settings_setup.png" alt="Nexy installation and configuration tutorial video" width="700" />](https://www.youtube.com/watch?v=FHFmLkH6OXs)
-
-**[▶ Watch the installation and configuration tutorial on YouTube](https://www.youtube.com/watch?v=FHFmLkH6OXs)** —
-covers adding an OpenAI API key and setting up classroom mode. It was recorded with an older
-version that was downloaded from GitHub, so the download, the Windows security warning, and the
-firewall steps it shows are no longer needed: follow the steps below instead.
-
 ### Download
 
 **[⬇ Get Nexy from the Microsoft Store](https://apps.microsoft.com/detail/9N9980J3KSJK)**, then
