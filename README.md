@@ -54,32 +54,35 @@ Everything else is fully explorable in the ready-made demo world with no key at 
 [<img src="public/images/nexy_settings_setup.png" alt="Nexy installation and configuration tutorial video" width="700" />](https://www.youtube.com/watch?v=FHFmLkH6OXs)
 
 **[▶ Watch the installation and configuration tutorial on YouTube](https://www.youtube.com/watch?v=FHFmLkH6OXs)** —
-covers downloading Nexy, getting past the Windows security warning, adding an OpenAI API key, and
-setting up classroom mode with Windows Firewall.
+covers adding an OpenAI API key and setting up classroom mode. It was recorded with an older
+version that was downloaded from GitHub, so the download, the Windows security warning, and the
+firewall steps it shows are no longer needed: follow the steps below instead.
 
 ### Download
 
-**[⬇ Download Nexy for Windows](https://github.com/joao-carloto/nexy/releases)**. Pick the
-latest release and download the installer (`Nexy-Setup-*.exe`). It installs to your PC with no
-administrator rights needed, and adds a Start Menu and Desktop shortcut.
+**[⬇ Get Nexy from the Microsoft Store](https://apps.microsoft.com/detail/9N9980J3KSJK)**, then
+click **Get** (or **Install**). You can also open the **Microsoft Store** app on your PC and search
+for **Nexy**.
 
-It's around 130 MB due to pre-loaded sample content. See the
-[code signing policy](#code-signing-policy) for how release binaries are built and signed.
+Nexy is free, needs no administrator rights to install, and appears in the Start menu as
+**Nexy - Media Literacy**. Microsoft checks and signs every version before it's published, so
+Windows installs it without any security warnings. The download is fairly large because of the
+pre-loaded sample content.
 
-### If Windows tries to stop you
+Updates arrive automatically through the Microsoft Store, like any other Store app. To get the
+latest version straight away, open the **Microsoft Store** app → **Library** → **Get updates**.
 
-When you open the installer, Windows may show a blue screen saying **"Windows protected your
-PC"** with the app's publisher listed as **"Unknown"**. This is not a virus warning: it's what
-Windows shows for any program that hasn't paid for a certificate from Microsoft, which costs
-several hundred euros a year. Nexy is a free project built in one person's spare time, so it
-doesn't have one, the same as a lot of legitimate small free software.
+**School IT staff**: if the Microsoft Store is blocked on your computers, you can deploy Nexy
+through Microsoft Intune (as a Microsoft Store app) or with
+`winget install 9N9980J3KSJK --source msstore`.
 
-To continue, click **More info**, and a **Run anyway** button will appear below it. Click that to
-install Nexy normally.
+### If you installed Nexy from GitHub before
 
-If you'd rather check first: the installer comes from this page, the source code is public in
-this repository, and you're welcome to scan the file with your own antivirus software or upload
-it to [virustotal.com](https://www.virustotal.com) before running it.
+Earlier versions were downloaded from this page as an installer (`Nexy-Setup-*.exe`). Those are no
+longer published, and that copy won't update itself. The Microsoft Store version is a separate
+install: it doesn't see the old copy's settings or posts, so you'll set up your OpenAI key and
+teacher password again in its first-run wizard. Once the Store version is working, uninstall the
+old copy (Start menu → Settings → Apps → **Nexy** → Uninstall).
 
 ### What you get
 
@@ -195,7 +198,8 @@ New-NetFirewallRule -DisplayName 'Nexy classroom mode' -Direction Inbound -Actio
 ### Uninstalling Nexy
 
 Uninstall Nexy the same way as any other Windows program: Start menu → Settings → Apps → find
-**Nexy** → Uninstall.
+**Nexy - Media Literacy** → Uninstall. You can also right-click Nexy in the Start menu and choose
+**Uninstall**.
 
 Uninstalling removes everything: your saved OpenAI key, your teacher password, and any posts or
 comments your class created beyond the ready-made demo world. There's no way to recover any of
@@ -204,8 +208,8 @@ deliberate, so it can't be read off your screen by anyone else). If you might re
 want to reuse the same key, keep a copy of it somewhere safe yourself, rather than relying on Nexy
 to remember it for you.
 
-If you're only installing a newer version of Nexy, you don't need to uninstall first: running the
-new installer over an existing install updates it in place and keeps everything.
+You never need to uninstall to get a newer version: Microsoft Store updates replace the app in
+place and keep everything.
 
 ### Guides
 
