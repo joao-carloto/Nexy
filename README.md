@@ -150,6 +150,10 @@ If students still can't open the address shown in Settings:
   reach Nexy.
 - **Guest Wi-Fi networks often block devices from talking to each other.** If everyone, including
   you, is on a guest network, try a different network or ask your IT staff.
+- **Android phone that can't open the address while laptops can?** Recent Android versions block
+  apps from reaching devices on the local network unless they have the **Nearby devices**
+  permission. Allow it for the browser: **Settings** → **Apps** → the browser (e.g. Chrome) →
+  **Permissions** → **Nearby devices** → **Allow**, then reload the page.
 - **Another security program may have its own firewall.** Some antivirus suites (Norton, McAfee,
   Bitdefender, ESET and others) replace or add to Windows Defender Firewall. Allow Nexy in that
   program's settings too.
