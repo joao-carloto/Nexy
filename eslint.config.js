@@ -6,7 +6,8 @@ export default [
   {
     // electron/wizard/*.js runs in a sandboxed renderer (browser globals, no
     // Node), same as everything under public/ -- excluded for the same reason.
-    ignores: ['node_modules/', 'public/', 'electron/wizard/*.js'],
+    // docs/ is the GitHub Pages site, also browser-only.
+    ignores: ['node_modules/', 'public/', 'electron/wizard/*.js', 'docs/'],
   },
   js.configs.recommended,
   prettierConfig,

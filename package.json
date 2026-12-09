@@ -11,6 +11,7 @@
     "check:seed": "node scripts/check-seed-integrity.mjs",
     "prebuild:seed": "npm run check:seed",
     "build:seed": "node scripts/build-seed.mjs",
+    "build:site": "node scripts/build-site-assets.mjs",
     "build:appx-assets": "node scripts/build-appx-assets.mjs",
     "dist": "npm run build:seed && electron-builder",
     "dist:dir": "npm run build:seed && electron-builder --dir",

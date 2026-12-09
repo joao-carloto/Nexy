@@ -5,6 +5,10 @@
 Nexy is a free, open-source social network simulator to teach media literacy and AI disinformation
 in the classroom.
 
+**[Visit the Nexy website](https://joao-carloto.github.io/Nexy/)** for a step-by-step guide for
+teachers and a ready-to-use "spot the fake" challenge, in English and Portuguese
+([versão portuguesa](https://joao-carloto.github.io/Nexy/pt/)).
+
 ## Demo Video
 
 [<img src="public/images/demo_thumbnail.png" alt="Nexy demo video" width="1200" />](https://www.youtube.com/watch?v=oSdrOm1f-Pg)
@@ -62,8 +66,10 @@ Nexy is free, needs no administrator rights to install, and appears in the Start
 Windows installs it without any security warnings. The download is fairly large because of the
 pre-loaded sample content.
 
-Updates arrive automatically through the Microsoft Store, like any other Store app. To get the
-latest version straight away, open the **Microsoft Store** app → **Library** → **Get updates**.
+Updates normally install by themselves through the Microsoft Store, like any other Store app,
+though not always right away. To get the latest version now, open the **Microsoft Store** app →
+**Library** → **Get updates**. On computers managed by your school, the IT team may control when
+updates are installed.
 
 **School IT staff**: if the Microsoft Store is blocked on your computers, you can deploy Nexy
 through Microsoft Intune (as a Microsoft Store app) or with
@@ -251,6 +257,27 @@ Optional PM2 process management:
 npm run start:pm2
 npm run stop
 ```
+
+### OpenAI cost per post (measured 2026-12-09)
+
+Five bot posts were generated with `createAIPost` (as the New Bot Post page does: 1 to 5
+comments each, English and Portuguese), logging the token usage OpenAI returned for every call.
+
+| Part of a bot post | Model | Tokens per call | Average cost |
+| --- | --- | --- | --- |
+| Picture, `quality: 'low'`, 1024×1024 | gpt-image-2.5-flare | ~214 text in, 196 image out | $0.0070 |
+| Post text and 1 to 5 comments | gpt-6-luna | ~126 in, ~53 out per call | $0.00015 |
+| **Whole post** | | | **$0.0072** (range $0.0071 to $0.0073), about €0.006 |
+
+- The picture is about 98% of the cost, so the number of comments barely matters.
+- Prices used (per 1M tokens, from third-party listings at the time, not OpenAI's own page):
+  gpt-6-luna $0.10 input / $0.50 output; gpt-image-2.5-flare $5 text input / $30 image output.
+- The site and the Store listing say "under 1 cent per post" and "under 50 cents a lesson"
+  (about 70 posts at this rate).
+- Not measured: New Human Post (image edit with gpt-image-2.5-sunburst) and New PsyOp (one post per
+  request, but with 2 to 7 comments plus a reply, so likely a little more than a bot post).
+- Re-measure if the models, image size or quality in `server/openai_client.mjs` /
+  `server/image_creator.js` change, or if OpenAI changes its prices.
 
 ### Rate limiting
 

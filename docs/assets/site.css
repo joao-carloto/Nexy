@@ -1,0 +1,1113 @@
+/* Nexy website (GitHub Pages). Colours, font and post cards follow the app's
+   own public/css/styles.css so the site looks like the program it describes. */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('fonts/inter-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --accent: #1f6aa3;
+  --accent-hover: #15507c;
+  --accent-light: #3b8fd4;
+  --accent-soft: #74bbee;
+  --brand-red: #b33939;
+  --text: #3d4d57;
+  --text-strong: #1e293b;
+  --muted: #64748b;
+  --light: #f4f3f1;
+  --panel: #fff;
+  --line: rgba(0, 0, 0, 0.08);
+  --ok: #1a7a3c;
+  --ok-bg: #e7f6ec;
+  --warn: #9a5b00;
+  --warn-bg: #fff3de;
+  --bad: #c0392b;
+  --bad-bg: #fdecea;
+  --radius: 16px;
+  /* Prompt printed above the writing lines on the worksheet */
+  --worksheet-prompt: 'What is it? What warning signs did you find?';
+}
+
+:root:lang(pt) {
+  --worksheet-prompt: 'O que é? Que sinais de alerta encontraste?';
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--light);
+  background: linear-gradient(145deg, #1a2f3f 0%, #2d4554 55%, #263d4d 100%) fixed;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--accent);
+}
+
+.wrap {
+  width: min(1120px, 100% - 32px);
+  margin: 0 auto;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 16px;
+  top: 16px;
+  z-index: 2000;
+  padding: 8px 14px;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 8px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+/* ---------- Top bar ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: linear-gradient(180deg, #162637 0%, #1d3042 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 4px 28px rgba(0, 0, 0, 0.35);
+}
+
+.topbar .wrap {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 64px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--brand-red);
+  font-family: serif;
+  font-size: 2rem;
+  text-decoration: none;
+}
+
+.brand img {
+  width: 40px;
+  border-radius: 8px;
+}
+
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.topnav a {
+  padding: 6px 12px;
+  color: var(--light);
+  font-size: 0.92rem;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.topnav a:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.lang-switch {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50px;
+}
+
+.lang-switch a,
+.lang-switch span {
+  padding: 4px 12px;
+  color: var(--light);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lang-switch span {
+  color: #fff;
+  background: var(--accent);
+}
+
+@media (max-width: 860px) {
+  .topnav {
+    display: none;
+  }
+  .lang-switch {
+    margin-left: auto;
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  padding: 56px 0 40px;
+  text-align: center;
+}
+
+.hero-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 0;
+  color: var(--brand-red);
+  font-family: serif;
+  font-size: clamp(3.5rem, 10vw, 6rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.hero-title img {
+  width: clamp(70px, 14vw, 110px);
+  border-radius: 12px;
+}
+
+.tagline {
+  max-width: 760px;
+  margin: 22px auto 8px;
+  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.subtagline {
+  max-width: 680px;
+  margin: 0 auto;
+  color: #c9d6df;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 30px 0 22px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: 50px;
+  box-shadow: 0 4px 14px rgba(31, 106, 163, 0.4);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: none;
+}
+
+.btn.ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Plain text with a tick, not pills: pill shapes here read as buttons next to
+   the real call-to-action buttons just above. */
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #c9d6df;
+  font-size: 0.92rem;
+}
+
+.facts li::before {
+  content: '';
+  flex-shrink: 0;
+  width: 9px;
+  height: 5px;
+  margin-top: -3px;
+  border-left: 2px solid var(--accent-soft);
+  border-bottom: 2px solid var(--accent-soft);
+  transform: rotate(-45deg);
+}
+
+.video-link {
+  display: block;
+  max-width: 820px;
+  margin: 36px auto 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s ease;
+}
+
+.video-link:hover {
+  transform: translateY(-3px);
+}
+
+.video-link {
+  position: relative;
+}
+
+.video-link img {
+  display: block;
+  width: 100%;
+}
+
+/* Play button drawn over the video thumbnail */
+.video-link::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 84px;
+  height: 84px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l8 5-8 5z' fill='%23fff'/%3E%3C/svg%3E")
+      center / 56px no-repeat,
+    rgba(179, 57, 57, 0.92);
+  border-radius: 50%;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s ease;
+}
+
+.video-link:hover::after {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+/* ---------- Collapsible sections ---------- */
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.toolbar button {
+  padding: 6px 16px;
+  color: var(--light);
+  font: inherit;
+  font-size: 0.88rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50px;
+  cursor: pointer;
+}
+
+.toolbar button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Toolbar used inside a white panel */
+.toolbar.light {
+  justify-content: flex-start;
+  margin: 12px 0 0;
+}
+
+.toolbar.light button {
+  color: var(--accent);
+  border-color: rgba(31, 106, 163, 0.35);
+}
+
+.toolbar.light button:hover {
+  color: #fff;
+  background: var(--accent);
+}
+
+details.section {
+  margin-bottom: 16px;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--panel);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+}
+
+details.section > summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  list-style: none;
+  cursor: pointer;
+}
+
+details.section > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.section > summary:hover {
+  background: #f6f9fc;
+}
+
+.sec-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font-size: 1.5rem;
+  background: rgba(31, 106, 163, 0.1);
+  border-radius: 12px;
+}
+
+.sec-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.sec-title h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+}
+
+.sec-title p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-right: 3px solid var(--accent);
+  border-bottom: 3px solid var(--accent);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+details[open] > summary .chev {
+  transform: rotate(-135deg);
+}
+
+.sec-body {
+  padding: 4px 24px 28px 88px;
+}
+
+@media (max-width: 640px) {
+  .sec-body {
+    padding: 4px 18px 24px;
+  }
+  details.section > summary {
+    padding: 16px 18px;
+  }
+}
+
+.sec-body h3 {
+  margin: 28px 0 8px;
+  color: var(--text-strong);
+  font-size: 1.12rem;
+}
+
+.sec-body h3:first-child {
+  margin-top: 8px;
+}
+
+/* One readable text column (about 80 characters per line) for everything
+   text-like in a section, boxes included, so text never stops short inside a
+   full-width box. Card grids (.cards, .challenge-grid, .psyop-scale) are left
+   out and use the full width. */
+.sec-body > p,
+.sec-body > ul,
+.sec-body > ol,
+.sec-body > h3,
+.sec-body > figure,
+.sec-body > .note,
+.sec-body > .type-list,
+.sec-body > details.sub {
+  max-width: 50rem;
+}
+
+.sec-body li + li {
+  margin-top: 6px;
+}
+
+.sec-body code {
+  padding: 1px 6px;
+  font-size: 0.92em;
+  background: #eef2f6;
+  border-radius: 6px;
+}
+
+.sec-body figure {
+  margin: 18px 0;
+}
+
+.sec-body figure img {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.sec-body figcaption {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.steps {
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps > li {
+  position: relative;
+  padding-left: 46px;
+  counter-increment: step;
+}
+
+.steps > li + li {
+  margin-top: 14px;
+}
+
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.note {
+  margin: 18px 0;
+  padding: 14px 18px;
+  background: #f1f6fb;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+}
+
+.note.warn {
+  background: var(--warn-bg);
+  border-left-color: #e19a1c;
+}
+
+.note p {
+  margin: 0;
+}
+
+.note p + p {
+  margin-top: 8px;
+}
+
+/* Nested collapsibles (FAQ, IT details) */
+details.sub {
+  margin: 10px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+details.sub > summary {
+  padding: 12px 16px;
+  color: var(--text-strong);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details.sub > div {
+  padding: 0 16px 12px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.card {
+  padding: 16px 18px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.card h4 {
+  margin: 0 0 6px;
+  color: var(--text-strong);
+  font-size: 1rem;
+}
+
+.card p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 50px;
+}
+
+.card .tag {
+  margin-top: 10px;
+}
+
+.tag.free {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.tag.key {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.psyop-scale {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.psyop-scale div {
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+.psyop-scale .white {
+  background: #f8fafc;
+  border: 1px solid #d5dde5;
+}
+
+.psyop-scale .grey {
+  background: #e3e8ed;
+}
+
+.psyop-scale .black {
+  color: #e6edf2;
+  background: #24323d;
+}
+
+.psyop-scale .black strong {
+  color: #fff;
+}
+
+/* ---------- Challenge ---------- */
+
+.level {
+  margin: 34px 0 6px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.level h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.level p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.dots {
+  color: var(--brand-red);
+  letter-spacing: 2px;
+}
+
+.type-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.type-list li {
+  margin: 0 !important;
+  padding: 4px 12px;
+  font-size: 0.88rem;
+  background: #eef3f8;
+  border-radius: 50px;
+}
+
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  align-items: start;
+  gap: 22px;
+  margin-top: 18px;
+}
+
+.challenge {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+}
+
+.challenge-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 18px;
+  color: #fff;
+  background: linear-gradient(180deg, #1f3549 0%, #22394d 100%);
+}
+
+.challenge-head .num {
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+}
+
+.challenge-head .q {
+  font-weight: 600;
+}
+
+/* Post card, same look as the app's Latest Posts feed */
+.post {
+  border-bottom: 1px solid var(--line);
+}
+
+.post-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+}
+
+.post-head img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.post-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.post-user {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-weight: 700;
+  font-size: 0.98rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-date {
+  color: #8a94a6;
+  font-size: 0.82rem;
+}
+
+.post-text {
+  margin: 0;
+  padding: 0 18px 14px;
+  color: var(--text);
+  font-size: 0.98rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.post-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #e8edf2;
+}
+
+/* Compact posts, for challenges that show several posts together */
+.post.compact {
+  display: grid;
+  grid-template-columns: 1fr 92px;
+  gap: 0 12px;
+  padding: 12px 16px;
+}
+
+.post.compact .post-head,
+.post.compact .post-text {
+  padding: 0;
+}
+
+.post.compact .post-head {
+  margin-bottom: 6px;
+}
+
+.post.compact .post-text {
+  font-size: 0.9rem;
+}
+
+.post.compact .post-img {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 92px;
+  border-radius: 8px;
+}
+
+.reveal-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 18px 18px;
+}
+
+details.reveal > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+  list-style: none;
+  background: rgba(31, 106, 163, 0.08);
+  border: 1px solid rgba(31, 106, 163, 0.25);
+  border-radius: 50px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+details.reveal > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.reveal > summary:hover {
+  color: #fff;
+  background: var(--accent);
+}
+
+details.reveal.answer > summary {
+  color: #fff;
+  background: var(--accent);
+}
+
+details.reveal.answer > summary:hover {
+  background: var(--accent-hover);
+}
+
+details.reveal[open] > summary {
+  margin-bottom: 10px;
+}
+
+.reveal-body {
+  padding: 14px 16px;
+  font-size: 0.96rem;
+  background: #f6f9fc;
+  border-radius: 10px;
+}
+
+.reveal-body p {
+  margin: 0 0 8px;
+}
+
+.reveal-body ul {
+  margin: 6px 0 10px;
+  padding-left: 20px;
+}
+
+.reveal-body li + li {
+  margin-top: 4px;
+}
+
+.reveal-body h5 {
+  margin: 12px 0 2px;
+  color: var(--text-strong);
+  font-size: 0.92rem;
+}
+
+.verdict {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 50px;
+}
+
+.verdict.bad {
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+
+.verdict.warn {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.verdict.ok {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+
+/* ---------- Footer ---------- */
+
+footer {
+  padding: 36px 0 48px;
+  color: #b8c7d2;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+footer a {
+  color: var(--accent-soft);
+}
+
+/* ---------- Print: teachers print the challenge as a worksheet ---------- */
+
+@media print {
+  body {
+    color: #000;
+    background: #fff;
+  }
+  .topbar,
+  .toolbar,
+  .cta-row,
+  .video-link,
+  .skip-link {
+    display: none;
+  }
+  .hero {
+    padding: 0 0 16px;
+  }
+  .tagline,
+  .subtagline,
+  .facts li {
+    color: #000;
+  }
+  /* Print-size text: everything is sized in rem, so this scales the page. */
+  html {
+    font-size: 10pt;
+  }
+  @page {
+    margin: 12mm;
+  }
+  .wrap {
+    width: 100%;
+  }
+  details.section {
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  details.section > summary {
+    padding: 0 0 4mm;
+  }
+  .sec-icon,
+  .chev {
+    display: none;
+  }
+
+  /* Challenge: one column, so cards read top to bottom on paper, and compact
+     cards (picture as a thumbnail beside the text). A post is never split
+     across pages; a long answer may continue on the next page, which is easy
+     to follow in a single column and avoids half-empty pages. */
+  .challenge-grid {
+    display: block;
+    margin-top: 4mm;
+  }
+  /* No box around a card on paper: when a card starts near the bottom of a
+     page, a border would leave an empty frame behind. The grey header bar and
+     a line under the card separate cards instead. */
+  .challenge {
+    overflow: visible;
+    margin-bottom: 6mm;
+    padding-bottom: 2mm;
+    border: none;
+    border-bottom: 1px solid #bbb;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .post {
+    border-bottom: none;
+  }
+  .challenge-head,
+  .post {
+    break-inside: avoid;
+  }
+  .challenge-head {
+    break-after: avoid;
+  }
+  .reveal-body p,
+  .reveal-body li {
+    orphans: 3;
+    widows: 3;
+  }
+  .challenge-head {
+    padding: 2mm 4mm;
+    border-radius: 2mm;
+    color: #000;
+    background: #e8edf2;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .post,
+  .post.compact {
+    display: grid;
+    grid-template-columns: 1fr 38mm;
+    gap: 0 5mm;
+    padding: 3mm 4mm;
+  }
+  .post .post-head,
+  .post .post-text {
+    grid-column: 1;
+    padding: 0;
+  }
+  .post .post-head {
+    margin-bottom: 2mm;
+  }
+  .post .post-img,
+  .post.compact .post-img {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 38mm;
+    border-radius: 2mm;
+  }
+  .post.compact {
+    grid-template-columns: 1fr 26mm;
+  }
+  .post.compact .post-img {
+    width: 26mm;
+  }
+  .verdict {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .reveal-body h5 {
+    break-after: avoid;
+  }
+  /* Keep a level heading in one piece and on the same page as its first card. */
+  .level {
+    margin-top: 6mm;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  /* Printing the challenge only: hide the hero, the other sections, and the
+     hint/answer buttons that weren't opened. */
+  .print-challenge-only .hero,
+  .print-challenge-only details.section:not(#challenge),
+  .print-challenge-only #challenge > summary,
+  .print-challenge-only #challenge details.sub,
+  .print-challenge-only footer {
+    display: none;
+  }
+  details.reveal:not([open]),
+  details.reveal > summary {
+    display: none;
+  }
+  .reveal-row {
+    padding: 0 4mm 3mm;
+  }
+  .reveal-body {
+    padding: 0;
+    background: none;
+  }
+  .sec-body {
+    padding: 0;
+  }
+
+  /* Worksheet: a prompt and four ruled lines under each post, kept on the same
+     page as the post. */
+  .print-worksheet .challenge {
+    break-inside: avoid;
+  }
+  .print-worksheet .reveal-row {
+    display: none;
+  }
+  .print-worksheet .challenge::after {
+    content: var(--worksheet-prompt);
+    display: block;
+    height: 36mm;
+    margin: 1mm 4mm 0;
+    color: #555;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background-image: linear-gradient(to bottom, transparent calc(9mm - 0.3mm), #9aa5b1 calc(9mm - 0.3mm));
+    background-size: 100% 9mm;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
