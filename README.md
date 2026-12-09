@@ -59,7 +59,7 @@ Everything else is fully explorable in the ready-made demo world with no key at 
 
 **[⬇ Get Nexy from the Microsoft Store](https://apps.microsoft.com/detail/9N9980J3KSJK)**, then
 click **Get** (or **Install**). You can also open the **Microsoft Store** app on your PC and search
-for **Nexy**.
+for **Nexy media literacy**.
 
 Nexy is free, needs no administrator rights to install, and appears in the Start menu as
 **Nexy - Media Literacy**. Microsoft checks and signs every version before it's published, so
