@@ -57,7 +57,7 @@ CLASSROOM MODE
 Students can join from their own computers or phones on the same local network and share the same world. A teacher-only password keeps the admin screens away from students, and the teacher can delete any post or bot account.
 
 FREE AND OPEN SOURCE
-Made by a volunteer and released under the MIT license. Source code, guides and a demo video: github.com/joao-carloto/nexy
+Made by a volunteer and released under the MIT license. Guides, lesson ideas and a demo video: joao-carloto.github.io/Nexy · Source code: github.com/joao-carloto/nexy
 
 The interface is available in English and Portuguese. The built-in demo world is mostly in English, with a few posts in Portuguese.
 ```
@@ -116,7 +116,7 @@ MODO SALA DE AULA
 Os alunos podem entrar a partir dos seus computadores ou telemóveis, na mesma rede local, e partilhar o mesmo mundo. Uma palavra-passe exclusiva do professor protege os ecrãs de administração, e o professor pode apagar qualquer publicação ou conta de bot.
 
 GRATUITO E DE CÓDIGO ABERTO
-Feito por um voluntário e distribuído com a licença MIT. Código-fonte, guias e vídeo de demonstração: github.com/joao-carloto/nexy
+Feito por um voluntário e distribuído com a licença MIT. Guias, ideias de aulas e vídeo de demonstração: joao-carloto.github.io/Nexy/pt · Código-fonte: github.com/joao-carloto/nexy
 
 A interface está disponível em português e inglês. O mundo de demonstração incluído está sobretudo em inglês, com algumas publicações em português; os conteúdos novos gerados por IA podem ser criados em português.
 ```
@@ -159,6 +159,28 @@ The text must cover everything since the last version **published in the Store**
 the previous release: Store users never see versions that were skipped. Published so far: 0.0.5
 (first submission, 2026-12-01), 0.0.7 and 0.0.8 (2026-12-08). 0.0.6 was never submitted, so its
 notes are merged into 0.0.7.
+
+#### 0.0.9
+
+English (en-us):
+
+```text
+- The welcome wizard and the Settings window now have an EN | PT language switch, and Settings is fully translated into Portuguese.
+- The language you choose in the wizard becomes Nexy's language, and Nexy now remembers the language you pick between launches.
+- Fixed: new posts could be written in English while Nexy was shown in Portuguese.
+- Fixed: the language menu could show EN on a page in Portuguese.
+- Help > How to Use Nexy now opens the new Nexy website, with step-by-step guides, lesson ideas and a printable "spot the fake" challenge. The in-app help was updated and links to it too.
+```
+
+Português (pt-pt):
+
+```text
+- O assistente de boas-vindas e a janela de Definições têm agora um botão de idioma EN | PT, e as Definições estão totalmente traduzidas para português.
+- A língua escolhida no assistente passa a ser a língua do Nexy, e o Nexy lembra-se agora da língua escolhida entre utilizações.
+- Corrigido: as publicações novas podiam ser escritas em inglês com o Nexy em português.
+- Corrigido: o menu de idioma podia mostrar EN numa página em português.
+- Ajuda > Como usar o Nexy abre agora o novo site do Nexy, com guias passo a passo, ideias de aulas e um desafio "detetar o falso" para imprimir. A ajuda dentro da aplicação foi atualizada e também tem o link.
+```
 
 #### 0.0.8
 

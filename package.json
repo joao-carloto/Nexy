@@ -1,6 +1,6 @@
 {
   "name": "nexy",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "Nexy: free, open-source social network simulator to teach media literacy and AI disinformation in the classroom.",
   "main": "electron/main.cjs",
   "scripts": {
