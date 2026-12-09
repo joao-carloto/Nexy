@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <title>Nexy Settings</title>
+    <link rel="stylesheet" href="shared.css" />
     <style>
       :root {
         --accent: #1f6aa3;
@@ -141,13 +142,18 @@
     </style>
   </head>
   <body>
-    <h1>Nexy Settings</h1>
-    <p class="subtitle">Changes here apply on this computer only.</p>
+    <div class="lang-switch" role="group" aria-label="Language / Idioma">
+      <button type="button" data-set-locale="en" lang="en">EN</button>
+      <button type="button" data-set-locale="pt" lang="pt">PT</button>
+    </div>
+
+    <h1 data-i18n="title">Nexy Settings</h1>
+    <p class="subtitle" data-i18n="subtitle">Changes here apply on this computer only.</p>
 
     <section>
-      <h2>AI content creation</h2>
-      <label for="apiKeyInput" id="apiKeyLabel">OpenAI API key</label>
-      <p id="apiKeySavedNotice" class="helper" style="display: none">
+      <h2 data-i18n="aiTitle">AI content creation</h2>
+      <label for="apiKeyInput" id="apiKeyLabel" data-i18n="apiKeyLabel">OpenAI API key</label>
+      <p id="apiKeySavedNotice" class="helper" style="display: none" data-i18n="apiKeySaved">
         A key is already saved. It can't be displayed again for security, but you can paste a new
         one below to replace it, or remove it entirely.
       </p>
@@ -156,47 +162,47 @@
         <button id="toggleKeyVisibility" class="secondary" type="button">Show</button>
       </div>
       <div class="footer-actions">
-        <button id="removeKeyBtn" class="secondary" type="button">Remove key</button>
-        <button id="checkAndSaveKeyBtn" class="primary" type="button">Check and save</button>
+        <button id="removeKeyBtn" class="secondary" type="button" data-i18n="removeKey">Remove key</button>
+        <button id="checkAndSaveKeyBtn" class="primary" type="button" data-i18n="checkAndSave">Check and save</button>
       </div>
       <div id="keyStatus" class="status-msg"></div>
       <p class="helper">
-        Nothing is sent anywhere except to OpenAI, to check the key works. The key is saved on
-        this computer only, and is never shown again once saved.
-        <a href="#" id="getKeyLink">Get a key from OpenAI &rarr;</a>
+        <span data-i18n="keyPrivacy">Nothing is sent anywhere except to OpenAI, to check the key works. The key is saved on
+        this computer only, and is never shown again once saved.</span>
+        <a href="#" id="getKeyLink" data-i18n="getKeyLink">Get a key from OpenAI &rarr;</a>
       </p>
     </section>
 
     <section>
-      <h2>Classroom mode</h2>
-      <p class="helper">
+      <h2 data-i18n="classroomTitle">Classroom mode</h2>
+      <p class="helper" data-i18n="classroomIntro">
         Let students on your Wi-Fi join from their own computers or phones and share this same
         world with you.
       </p>
       <div class="row">
         <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 0">
           <input id="classroomModeToggle" type="checkbox" style="width: auto" />
-          Turn on classroom mode
+          <span data-i18n="classroomToggle">Turn on classroom mode</span>
         </label>
       </div>
       <div id="classroomJoinInfo" style="display: none; margin-top: 12px">
-        <label>Students should open this address:</label>
+        <label data-i18n="joinLabel">Students should open this address:</label>
         <div class="row">
           <input id="joinUrlDisplay" type="text" readonly />
-          <button id="copyJoinUrlBtn" class="secondary" type="button">Copy</button>
+          <button id="copyJoinUrlBtn" class="secondary" type="button" data-i18n="copy">Copy</button>
         </div>
       </div>
-      <p class="helper" style="color: var(--danger-text)">
+      <p class="helper" style="color: var(--danger-text)" data-i18n="classroomWarning">
         While this is on, anyone on this network can use Nexy, including creating posts that use
         your OpenAI credit. Turn it off after the lesson.
       </p>
       <div id="classroomStatus" class="status-msg"></div>
-      <p class="helper">Nexy will restart to apply this change.</p>
+      <p class="helper" data-i18n="classroomRestart">Nexy will restart to apply this change.</p>
     </section>
 
     <section>
-      <h2>Teacher password</h2>
-      <p class="helper">
+      <h2 data-i18n="passwordTitle">Teacher password</h2>
+      <p class="helper" data-i18n="passwordIntro">
         Used to reach the teacher-only screens (deleting posts or bot accounts) so a curious student
         can't get in. Hidden by default in case your screen is being projected.
       </p>
@@ -206,14 +212,14 @@
         <button id="copyPasswordBtn" class="secondary" type="button">Copy</button>
       </div>
       <div class="footer-actions">
-        <button id="savePasswordBtn" class="primary" type="button">Save</button>
+        <button id="savePasswordBtn" class="primary" type="button" data-i18n="save">Save</button>
       </div>
       <div id="passwordStatus" class="status-msg"></div>
-      <p class="helper">Nexy will restart to apply a new teacher password.</p>
+      <p class="helper" data-i18n="passwordRestart">Nexy will restart to apply a new teacher password.</p>
     </section>
 
     <div class="footer-actions">
-      <button id="closeBtn" class="secondary" type="button">Close</button>
+      <button id="closeBtn" class="secondary" type="button" data-i18n="close">Close</button>
     </div>
 
     <script src="shared.js"></script>

@@ -20,9 +20,123 @@ const joinUrlDisplay = document.getElementById('joinUrlDisplay');
 const copyJoinUrlBtn = document.getElementById('copyJoinUrlBtn');
 const classroomStatus = document.getElementById('classroomStatus');
 
-// setStatus/clearStatus/KEY_ERROR_MESSAGES come from shared.js (loaded first
-// in settings.html), so both this page and the first-run wizard show
-// identical copy for the same OpenAI validation failure.
+// setStatus/clearStatus/keyErrorMessage/normalizeUiLocale/applyI18n/
+// onLocaleSwitch come from shared.js (loaded first in settings.html), so both
+// this page and the first-run wizard show identical copy for the same OpenAI
+// validation failure.
+
+// Elements carry data-i18n="key"; applyI18n() fills them from here. The window
+// opens in the language Nexy is shown in; its EN | PT switch only changes this
+// window.
+const STRINGS = {
+  en: {
+    windowTitle: 'Nexy Settings',
+    title: 'Nexy Settings',
+    subtitle: 'Changes here apply on this computer only.',
+    aiTitle: 'AI content creation',
+    apiKeyLabel: 'OpenAI API key',
+    apiKeySaved:
+      "A key is already saved. It can't be displayed again for security, but you can paste a new one below to replace it, or remove it entirely.",
+    keyPlaceholderNew: 'Paste a new key to replace it',
+    removeKey: 'Remove key',
+    checkAndSave: 'Check and save',
+    keyPrivacy:
+      'Nothing is sent anywhere except to OpenAI, to check the key works. The key is saved on this computer only, and is never shown again once saved.',
+    getKeyLink: 'Get a key from OpenAI \u2192',
+    checking: 'Checking your key...',
+    keyWorks: 'Your key works. Nexy can now create new content.',
+    keyRemoved: 'Key removed. Nexy is back to browse-only mode.',
+    classroomTitle: 'Classroom mode',
+    classroomIntro:
+      'Let students on your Wi-Fi join from their own computers or phones and share this same world with you.',
+    classroomToggle: 'Turn on classroom mode',
+    joinLabel: 'Students should open this address:',
+    classroomWarning:
+      'While this is on, anyone on this network can use Nexy, including creating posts that use your OpenAI credit. Turn it off after the lesson.',
+    classroomRestart: 'Nexy will restart to apply this change.',
+    noNetwork: "Couldn't find a network address for this computer. Check it's connected to Wi-Fi or Ethernet.",
+    classroomOnSaved: 'Saved. Restarting Nexy, reopen Settings afterwards for the address to give your students.',
+    classroomOffSaved: 'Saved. Restarting Nexy to go back to this computer only...',
+    passwordTitle: 'Teacher password',
+    passwordIntro:
+      "Used to reach the teacher-only screens (deleting posts or bot accounts) so a curious student can't get in. Hidden by default in case your screen is being projected.",
+    save: 'Save',
+    passwordRestart: 'Nexy will restart to apply a new teacher password.',
+    passwordTooShort: 'Please use at least 6 characters.',
+    passwordSaved: 'Saved. Restarting Nexy to apply it...',
+    close: 'Close',
+    show: 'Show',
+    hide: 'Hide',
+    copy: 'Copy',
+    copied: 'Copied!',
+    copyFailed: "Couldn't copy",
+  },
+  pt: {
+    windowTitle: 'Definições da Nexy',
+    title: 'Definições da Nexy',
+    subtitle: 'As alterações feitas aqui só se aplicam a este computador.',
+    aiTitle: 'Criação de conteúdo por IA',
+    apiKeyLabel: 'Chave da API da OpenAI',
+    apiKeySaved:
+      'Já há uma chave guardada. Por segurança, não pode voltar a ser mostrada, mas podes colar uma nova abaixo para a substituir, ou removê-la.',
+    keyPlaceholderNew: 'Cola uma chave nova para a substituir',
+    removeKey: 'Remover chave',
+    checkAndSave: 'Verificar e guardar',
+    keyPrivacy:
+      'Nada é enviado para lado nenhum exceto para a OpenAI, para verificar se a chave funciona. A chave é guardada apenas neste computador e nunca mais é mostrada depois de guardada.',
+    getKeyLink: 'Obter uma chave na OpenAI \u2192',
+    checking: 'A verificar a tua chave...',
+    keyWorks: 'A tua chave funciona. A Nexy já pode criar conteúdo novo.',
+    keyRemoved: 'Chave removida. A Nexy voltou a ser só para explorar.',
+    classroomTitle: 'Modo sala de aula',
+    classroomIntro:
+      'Deixa os alunos ligados ao teu Wi-Fi entrar a partir dos seus computadores ou telemóveis e partilhar contigo este mesmo mundo.',
+    classroomToggle: 'Ligar o modo sala de aula',
+    joinLabel: 'Os alunos devem abrir este endereço:',
+    classroomWarning:
+      'Enquanto estiver ligado, qualquer pessoa nesta rede pode usar a Nexy, incluindo criar publicações que gastam o teu crédito da OpenAI. Desliga-o no fim da aula.',
+    classroomRestart: 'A Nexy reinicia para aplicar esta alteração.',
+    noNetwork:
+      'Não foi possível encontrar um endereço de rede para este computador. Confirma que está ligado ao Wi-Fi ou por cabo.',
+    classroomOnSaved:
+      'Guardado. A reiniciar a Nexy; depois, volta a abrir as Definições para veres o endereço a dar aos alunos.',
+    classroomOffSaved: 'Guardado. A reiniciar a Nexy para voltar a funcionar só neste computador...',
+    passwordTitle: 'Palavra-passe de professor',
+    passwordIntro:
+      'Serve para entrar nos ecrãs só para professores (apagar publicações ou contas de bots), para que nenhum aluno curioso lá entre. Fica oculta, caso o teu ecrã esteja a ser projetado.',
+    save: 'Guardar',
+    passwordRestart: 'A Nexy reinicia para aplicar uma nova palavra-passe de professor.',
+    passwordTooShort: 'Usa pelo menos 6 caracteres.',
+    passwordSaved: 'Guardado. A reiniciar a Nexy para a aplicar...',
+    close: 'Fechar',
+    show: 'Mostrar',
+    hide: 'Ocultar',
+    copy: 'Copiar',
+    copied: 'Copiado!',
+    copyFailed: 'Não foi possível copiar',
+  },
+};
+
+let uiLocale = 'en';
+let hasSavedKey = false;
+
+function t() {
+  return STRINGS[uiLocale] || STRINGS.en;
+}
+
+function applyStrings() {
+  applyI18n(STRINGS, uiLocale);
+  setKeyFieldSavedState(hasSavedKey);
+  toggleKeyVisibility.textContent = apiKeyInput.type === 'password' ? t().show : t().hide;
+  togglePasswordVisibility.textContent = adminPasswordInput.type === 'password' ? t().show : t().hide;
+  copyPasswordBtn.textContent = t().copy;
+  copyJoinUrlBtn.textContent = t().copy;
+}
+
+onLocaleSwitch((locale) => {
+  uiLocale = normalizeUiLocale(locale);
+  applyStrings();
+});
 
 async function refreshJoinInfo() {
   if (!classroomModeToggle.checked) {
@@ -38,11 +152,7 @@ async function refreshJoinInfo() {
     // classroom mode would bind 0.0.0.0 but there's no address worth showing a
     // student, since nothing outside this machine could actually reach it.
     classroomJoinInfo.style.display = 'none';
-    setStatus(
-      classroomStatus,
-      'err',
-      "Couldn't find a network address for this computer. Check it's connected to Wi-Fi or Ethernet."
-    );
+    setStatus(classroomStatus, 'err', t().noNetwork);
   }
 }
 
@@ -54,11 +164,14 @@ async function refreshJoinInfo() {
 // its own explanatory notice, so a teacher isn't left wondering why "Show"
 // reveals nothing.
 function setKeyFieldSavedState(hasApiKey) {
+  hasSavedKey = hasApiKey;
   apiKeySavedNotice.style.display = hasApiKey ? 'block' : 'none';
-  apiKeyInput.placeholder = hasApiKey ? 'Paste a new key to replace it' : 'sk-...';
+  apiKeyInput.placeholder = hasApiKey ? t().keyPlaceholderNew : 'sk-...';
 }
 
 async function init() {
+  uiLocale = normalizeUiLocale(await window.nexySetup.getUiLocale());
+  applyStrings();
   const config = await window.nexySetup.getConfig();
   setKeyFieldSavedState(config.hasApiKey);
   adminPasswordInput.value = config.adminPassword || '';
@@ -69,7 +182,7 @@ async function init() {
 toggleKeyVisibility.addEventListener('click', () => {
   const isPassword = apiKeyInput.type === 'password';
   apiKeyInput.type = isPassword ? 'text' : 'password';
-  toggleKeyVisibility.textContent = isPassword ? 'Hide' : 'Show';
+  toggleKeyVisibility.textContent = isPassword ? t().hide : t().show;
 });
 
 getKeyLink.addEventListener('click', (event) => {
@@ -80,20 +193,20 @@ getKeyLink.addEventListener('click', (event) => {
 checkAndSaveKeyBtn.addEventListener('click', async () => {
   const value = apiKeyInput.value.trim();
   if (!value) {
-    setStatus(keyStatus, 'err', KEY_ERROR_MESSAGES.empty);
+    setStatus(keyStatus, 'err', keyErrorMessage(uiLocale, 'empty'));
     return;
   }
   checkAndSaveKeyBtn.disabled = true;
-  setStatus(keyStatus, 'info', 'Checking your key...');
+  setStatus(keyStatus, 'info', t().checking);
 
   const result = await window.nexySetup.validateApiKey(value);
   if (result.ok) {
     await window.nexySetup.saveConfig({ openaiApiKey: value, skippedKeySetup: false });
-    setStatus(keyStatus, 'ok', 'Your key works. Nexy can now create new content.');
+    setStatus(keyStatus, 'ok', t().keyWorks);
     apiKeyInput.value = '';
     setKeyFieldSavedState(true);
   } else {
-    setStatus(keyStatus, 'err', KEY_ERROR_MESSAGES[result.reason] || KEY_ERROR_MESSAGES.unknown);
+    setStatus(keyStatus, 'err', keyErrorMessage(uiLocale, result.reason));
   }
   checkAndSaveKeyBtn.disabled = false;
 });
@@ -102,37 +215,37 @@ removeKeyBtn.addEventListener('click', async () => {
   await window.nexySetup.saveConfig({ openaiApiKey: null });
   apiKeyInput.value = '';
   setKeyFieldSavedState(false);
-  setStatus(keyStatus, 'info', 'Key removed. Nexy is back to browse-only mode.');
+  setStatus(keyStatus, 'info', t().keyRemoved);
 });
 
 togglePasswordVisibility.addEventListener('click', () => {
   const isPassword = adminPasswordInput.type === 'password';
   adminPasswordInput.type = isPassword ? 'text' : 'password';
-  togglePasswordVisibility.textContent = isPassword ? 'Hide' : 'Show';
+  togglePasswordVisibility.textContent = isPassword ? t().hide : t().show;
 });
 
 copyPasswordBtn.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(adminPasswordInput.value);
-    copyPasswordBtn.textContent = 'Copied!';
+    copyPasswordBtn.textContent = t().copied;
   } catch {
     // Never claim success on a failed write -- a silent failure here
     // previously left the clipboard holding whatever was copied last (e.g.
     // the classroom join URL), which looked like "the wrong thing got copied"
     // rather than "the copy silently didn't happen".
-    copyPasswordBtn.textContent = "Couldn't copy";
+    copyPasswordBtn.textContent = t().copyFailed;
   }
-  setTimeout(() => (copyPasswordBtn.textContent = 'Copy'), 1500);
+  setTimeout(() => (copyPasswordBtn.textContent = t().copy), 1500);
 });
 
 savePasswordBtn.addEventListener('click', async () => {
   const value = adminPasswordInput.value.trim();
   if (value.length < 6) {
-    setStatus(passwordStatus, 'err', 'Please use at least 6 characters.');
+    setStatus(passwordStatus, 'err', t().passwordTooShort);
     return;
   }
   await window.nexySetup.saveConfig({ adminPassword: value });
-  setStatus(passwordStatus, 'ok', 'Saved. Restarting Nexy to apply it...');
+  setStatus(passwordStatus, 'ok', t().passwordSaved);
   setTimeout(() => window.nexySetup.relaunch(), 1200);
 });
 
@@ -145,24 +258,18 @@ classroomModeToggle.addEventListener('change', async () => {
   // anything shown right now would very likely be wrong. Settings' own init()
   // will show the correct address/port once reopened after the restart.
   classroomJoinInfo.style.display = 'none';
-  setStatus(
-    classroomStatus,
-    'ok',
-    enabled
-      ? 'Saved. Restarting Nexy, reopen Settings afterwards for the address to give your students.'
-      : 'Saved. Restarting Nexy to go back to this computer only...'
-  );
+  setStatus(classroomStatus, 'ok', enabled ? t().classroomOnSaved : t().classroomOffSaved);
   setTimeout(() => window.nexySetup.relaunch(), 1200);
 });
 
 copyJoinUrlBtn.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(joinUrlDisplay.value);
-    copyJoinUrlBtn.textContent = 'Copied!';
+    copyJoinUrlBtn.textContent = t().copied;
   } catch {
-    copyJoinUrlBtn.textContent = "Couldn't copy";
+    copyJoinUrlBtn.textContent = t().copyFailed;
   }
-  setTimeout(() => (copyJoinUrlBtn.textContent = 'Copy'), 1500);
+  setTimeout(() => (copyJoinUrlBtn.textContent = t().copy), 1500);
 });
 
 closeBtn.addEventListener('click', () => {

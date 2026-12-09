@@ -15,4 +15,8 @@ contextBridge.exposeInMainWorld('nexy', {
   // Tells the main process which language the page is showing, so the menu
   // bar (Teacher / View / Help) can follow it. Called by public/js/i18n.js.
   setMenuLocale: (locale) => ipcRenderer.send('nexy:set-menu-locale', String(locale)),
+  // The language Nexy was last shown in, kept in config.json. The page can't
+  // keep it itself: localStorage belongs to the origin, and the server's port
+  // (so the origin) changes on every launch. Called by public/js/i18n.js.
+  getUiLocale: () => ipcRenderer.invoke('nexy:get-ui-locale'),
 });

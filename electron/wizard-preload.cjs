@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('nexySetup', {
   saveConfig: (patch) => ipcRenderer.invoke('nexy:save-config', patch),
   validateApiKey: (apiKey) => ipcRenderer.invoke('nexy:validate-api-key', apiKey),
   getJoinInfo: () => ipcRenderer.invoke('nexy:get-join-info'),
+  getUiLocale: () => ipcRenderer.invoke('nexy:get-ui-locale'),
   openExternal: (url) => ipcRenderer.send('nexy:open-external', url),
   relaunch: () => ipcRenderer.send('nexy:relaunch'),
   close: () => ipcRenderer.send('nexy:close-settings'),

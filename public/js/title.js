@@ -132,14 +132,17 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
 
-    if (window.NexyI18n) {
-      // Keep the dropdown synced once init() (or any later setLocale) completes.
-      window.NexyI18n.onChange(({ locale }) => {
-        if (selector.value !== locale) {
-          selector.value = locale;
-        }
-      });
-    }
+    // Keep the dropdown synced once init() (or any later setLocale) completes.
+    // Listens on window directly rather than through NexyI18n.onChange():
+    // navbar.js loads i18n.js on its own schedule, so NexyI18n may not exist
+    // yet when this runs, and the dropdown would then stay on its first option
+    // (EN) whatever language the page ends up in.
+    window.addEventListener('nexy:i18n:updated', (event) => {
+      const locale = event.detail && event.detail.locale;
+      if (locale && selector.value !== locale) {
+        selector.value = locale;
+      }
+    });
   }
 
   function openHelpModal() {

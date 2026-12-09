@@ -18,15 +18,21 @@ document.getElementById('postForm').addEventListener('submit', async (event) => 
     ? JSON.parse(localStorage.getItem('randomUser')).userId
     : 'RockStrongo'; // Default userId if not found
 
-  // Read current UI language from i18n storage and send with post.
+  // Send the language the page is shown in, so the AI writes in it. Ask
+  // NexyI18n rather than localStorage: in the desktop app the language comes
+  // from Nexy's settings and localStorage is often empty.
   let locale = 'en';
-  try {
-    const saved = localStorage.getItem('nexy.locale');
-    if (saved) {
-      locale = String(saved).toLowerCase();
+  if (window.NexyI18n) {
+    locale = window.NexyI18n.getLocale();
+  } else {
+    try {
+      const saved = localStorage.getItem('nexy.locale');
+      if (saved) {
+        locale = String(saved).toLowerCase();
+      }
+    } catch (e) {
+      // Fallback to default if storage read fails
     }
-  } catch (e) {
-    // Fallback to default if storage read fails
   }
 
   // Multipart contract expected by POST /create_human_post.

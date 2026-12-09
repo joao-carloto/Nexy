@@ -136,7 +136,18 @@
   async function init() {
     const saved = localStorage.getItem(STORAGE_KEY);
     const browserLocale = normalizeLocale(navigator.language || DEFAULT_LOCALE);
-    const targetLocale = normalizeLocale(saved || browserLocale);
+    // In the desktop app, the language saved in its settings wins: the page's
+    // own localStorage is lost whenever the server's port changes, which is
+    // every launch. Browsers (classroom mode) have no window.nexy.
+    let desktopLocale = null;
+    if (window.nexy && typeof window.nexy.getUiLocale === 'function') {
+      try {
+        desktopLocale = await window.nexy.getUiLocale();
+      } catch (error) {
+        desktopLocale = null;
+      }
+    }
+    const targetLocale = normalizeLocale(desktopLocale || saved || browserLocale);
 
     // Always load fallback locale first so missing keys still render readable text.
     await loadLocale(DEFAULT_LOCALE);

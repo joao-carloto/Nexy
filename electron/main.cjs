@@ -16,6 +16,12 @@ const { buildAppMenu, normalizeMenuLocale } = require('./menu.cjs');
 
 const SUPPORTED_LOCALES = ['en', 'pt'];
 
+// The language Nexy's windows are shown in: the one last chosen (in the
+// wizard, or with the page's language switch), else Windows' display language.
+function uiLocaleFrom(config) {
+  return normalizeMenuLocale(config.uiLocale || app.getLocale());
+}
+
 // Locales that actually have a seed bundle available right now (checked at
 // runtime, not assumed) -- e.g. only 'en' ships until the PT seed is built, so
 // the wizard's language screen should only ever offer a language it can
@@ -179,7 +185,7 @@ if (!gotSingleInstanceLock) {
       },
     });
 
-    applyMenu(menuLocale || app.getLocale());
+    applyMenu(menuLocale || uiLocaleFrom(config));
 
     if (config.zoomLevel) {
       mainWindow.webContents.setZoomLevel(config.zoomLevel);
@@ -372,7 +378,13 @@ if (!gotSingleInstanceLock) {
     if (!mainWindow || event.sender !== mainWindow.webContents) return;
     const next = normalizeMenuLocale(locale);
     if (next !== menuLocale) applyMenu(next);
+    // Remember it for the next launch, and for Settings to open in.
+    const userDataDir = app.getPath('userData');
+    if (loadConfig(userDataDir).uiLocale !== next) updateConfig(userDataDir, { uiLocale: next });
   });
+
+  // Read-only, so any of Nexy's windows may ask (main window, wizard, Settings).
+  ipcMain.handle('nexy:get-ui-locale', () => uiLocaleFrom(loadConfig(app.getPath('userData'))));
 
   ipcMain.on('nexy:open-settings', () => {
     if (runningServer) {

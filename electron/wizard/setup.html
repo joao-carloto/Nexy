@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <title>Welcome to Nexy</title>
+    <link rel="stylesheet" href="shared.css" />
     <style>
       :root {
         --accent: #1f6aa3;
@@ -201,6 +202,12 @@
     </style>
   </head>
   <body>
+    <!-- Display language only: the world that gets installed is decided separately (see setup.js). -->
+    <div class="lang-switch" id="langSwitch" role="group" aria-label="Language / Idioma">
+      <button type="button" data-set-locale="en" lang="en">EN</button>
+      <button type="button" data-set-locale="pt" lang="pt">PT</button>
+    </div>
+
     <!-- Screen 1: language -->
     <section class="screen" id="screen-language">
       <h1>Choose your language</h1>
@@ -213,8 +220,8 @@
 
     <!-- Screen 2: welcome / choose a path -->
     <section class="screen" id="screen-welcome">
-      <h1 id="welcomeTitle">Welcome to Nexy</h1>
-      <p class="lead" id="welcomeIntro">
+      <h1 id="welcomeTitle" data-i18n="welcomeTitle">Welcome to Nexy</h1>
+      <p class="lead" id="welcomeIntro" data-i18n="welcomeIntro">
         Nexy is a pretend social network for your classroom. Everything in it is fake, the
         people, the photos, the arguments, so your students can practise spotting manipulation
         somewhere it can't hurt anyone. Nexy is ready to use right now, with a complete made-up
@@ -222,101 +229,101 @@
       </p>
       <div class="path-cards">
         <div class="path-card">
-          <h2 id="skipCardTitle">Start using Nexy</h2>
-          <p id="skipCardBody">
+          <h2 id="skipCardTitle" data-i18n="skipCardTitle">Start using Nexy</h2>
+          <p id="skipCardBody" data-i18n="skipCardBody">
             Explore the ready-made world. Perfect for your first lesson, your students can read
             the feed, dig into the comments, and argue about what looks real.
           </p>
-          <button class="secondary" id="skipKeyBtn">Start using Nexy</button>
+          <button class="secondary" id="skipKeyBtn" data-i18n="skipCardTitle">Start using Nexy</button>
         </div>
         <div class="path-card">
-          <h2 id="setupCardTitle">Set up AI content creation</h2>
-          <p id="setupCardBody">
+          <h2 id="setupCardTitle" data-i18n="setupCardTitle">Set up AI content creation</h2>
+          <p id="setupCardBody" data-i18n="setupCardBody">
             Also let Nexy invent brand-new posts during the lesson. Needs a paid OpenAI account and costs
             under 1 euro cent per post, under 50 cents for a full lesson (an estimate: the real cost
             depends on how much you use it during the lesson). You can always do this later instead.
           </p>
-          <button class="primary" id="setupKeyBtn">Set up AI content creation</button>
+          <button class="primary" id="setupKeyBtn" data-i18n="setupCardTitle">Set up AI content creation</button>
         </div>
       </div>
-      <p class="helper" id="welcomeNote"></p>
+      <p class="helper" id="welcomeNote" data-i18n="welcomeNote"></p>
     </section>
 
     <!-- Screen 3: admin password -->
     <section class="screen" id="screen-password">
-      <h1 id="passwordTitle">A password just for you</h1>
-      <p class="lead" id="passwordIntro">
+      <h1 id="passwordTitle" data-i18n="passwordTitle">A password just for you</h1>
+      <p class="lead" id="passwordIntro" data-i18n="passwordIntro">
         Nexy has a few teacher-only screens where you can delete posts or bot accounts you don't want
         your students to see. They're locked so a curious student can't get in.
       </p>
-      <label id="passwordGeneratedLabel">We've picked a password for you:</label>
+      <label id="passwordGeneratedLabel" data-i18n="passwordGeneratedLabel">We've picked a password for you:</label>
       <div class="row">
         <input id="adminPasswordInput" type="password" autocomplete="off" />
         <button id="togglePasswordVisibility" class="secondary" type="button">Show</button>
         <button id="copyPasswordBtn" class="secondary" type="button">Copy</button>
       </div>
-      <p class="helper" id="passwordHelper">
+      <p class="helper" id="passwordHelper" data-i18n="passwordHelper">
         Write it down, or click Copy and paste it somewhere safe. You can change it later in
         Teacher > Settings.
       </p>
       <div id="passwordStatus" class="status-msg"></div>
       <div class="footer-nav">
         <span class="spacer"></span>
-        <button class="primary" id="passwordContinueBtn">Continue</button>
+        <button class="primary" id="passwordContinueBtn" data-i18n="continue">Continue</button>
       </div>
     </section>
 
     <!-- Screen 4: paste the key -->
     <section class="screen" id="screen-key">
-      <h1 id="keyTitle">Paste your key here</h1>
-      <p class="lead" id="keyIntro">
+      <h1 id="keyTitle" data-i18n="keyTitle">Paste your key here</h1>
+      <p class="lead" id="keyIntro" data-i18n="keyIntro">
         Nothing is sent anywhere except to OpenAI, to check the key works. The key is saved on
         this computer only.
       </p>
-      <label for="apiKeyInput" id="keyLabel">OpenAI API key</label>
+      <label for="apiKeyInput" id="keyLabel" data-i18n="keyLabel">OpenAI API key</label>
       <div class="row">
         <input id="apiKeyInput" type="password" placeholder="sk-..." autocomplete="off" />
         <button id="toggleKeyVisibility" class="secondary" type="button">Show</button>
       </div>
       <p class="helper">
-        <a href="#" id="getKeyLink">Get a key from OpenAI &rarr;</a>
+        <a href="#" id="getKeyLink" data-i18n="getKeyLink">Get a key from OpenAI &rarr;</a>
       </p>
       <div id="keyStatus" class="status-msg"></div>
       <div class="footer-nav">
-        <button class="secondary" id="keyBackBtn">&larr; Back</button>
+        <button class="secondary" id="keyBackBtn" data-i18n="back">&larr; Back</button>
         <span class="spacer"></span>
-        <button class="secondary" id="keySkipBtn">Skip for now</button>
-        <button class="primary" id="keyCheckBtn">Check and save</button>
+        <button class="secondary" id="keySkipBtn" data-i18n="skipForNow">Skip for now</button>
+        <button class="primary" id="keyCheckBtn" data-i18n="checkAndSave">Check and save</button>
       </div>
     </section>
 
     <!-- Screen 5a: done (skip path) -->
     <section class="screen" id="screen-done-skip">
-      <h1 id="doneSkipTitle">You're all set</h1>
-      <p class="lead" id="doneSkipBody">
+      <h1 id="doneSkipTitle" data-i18n="doneSkipTitle">You're all set</h1>
+      <p class="lead" id="doneSkipBody" data-i18n="doneSkipBody">
         Nexy is running on this computer. Your students' work stays on this machine, nothing goes
         to the internet.
       </p>
-      <p class="helper" id="doneSkipHint">
+      <p class="helper" id="doneSkipHint" data-i18n="doneSkipHint">
         Want to add AI content creation later? It's in Teacher > Settings, in the menu at the top.
       </p>
       <div class="footer-nav">
         <span class="spacer"></span>
-        <button class="primary" id="openNexySkipBtn">Open Nexy</button>
+        <button class="primary" id="openNexySkipBtn" data-i18n="openNexy">Open Nexy</button>
       </div>
     </section>
 
     <!-- Screen 5b: done (key configured) -->
     <section class="screen" id="screen-done-key">
-      <h1 id="doneKeyTitle">Your key works</h1>
-      <p class="lead" id="doneKeyBody">
+      <h1 id="doneKeyTitle" data-i18n="doneKeyTitle">Your key works</h1>
+      <p class="lead" id="doneKeyBody" data-i18n="doneKeyBody">
         Nexy can now create new content. One more thing worth doing: set a spending limit on your
         OpenAI account, so Nexy can never cost more than you decide.
       </p>
-      <button class="secondary" id="openLimitsBtn">Open that page for me</button>
+      <button class="secondary" id="openLimitsBtn" data-i18n="openLimits">Open that page for me</button>
       <div class="footer-nav">
         <span class="spacer"></span>
-        <button class="primary" id="openNexyKeyBtn">Open Nexy</button>
+        <button class="primary" id="openNexyKeyBtn" data-i18n="openNexy">Open Nexy</button>
       </div>
     </section>
 

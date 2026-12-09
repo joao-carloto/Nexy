@@ -3,7 +3,16 @@
 // BEFORE the Express server starts (see main.cjs) -- language and key choices
 // here affect which seed gets copied and what env vars the server boots with.
 //
-// setStatus/clearStatus/KEY_ERROR_MESSAGES come from shared.js.
+// setStatus/clearStatus/keyErrorMessage/normalizeUiLocale/applyI18n/
+// onLocaleSwitch come from shared.js.
+//
+// Two separate languages live here. uiLocale is only the language these
+// screens (and, afterwards, Nexy itself) are shown in: the EN | PT switch in
+// the corner changes it at any time. seedLocale picks which ready-made world
+// gets installed, and must name a seed bundle that actually ships: asking
+// seed.cjs for a missing one makes it skip seeding, and Nexy would start
+// empty. Only the language screen, shown when more than one world ships, sets
+// both at once.
 
 const screens = {
   language: document.getElementById('screen-language'),
@@ -17,7 +26,8 @@ const screens = {
 // Populated once getConfig()/getAvailableLocales() resolve; mutated as the
 // teacher moves through the wizard, then written out in one go by finish().
 const state = {
-  locale: 'en',
+  uiLocale: 'en',
+  seedLocale: 'en',
   adminPassword: '',
   openaiApiKey: null,
 };
@@ -25,13 +35,15 @@ const state = {
 function showScreen(name) {
   for (const el of Object.values(screens)) el.classList.remove('active');
   screens[name].classList.add('active');
+  // The language screen already offers both languages, and its choice also
+  // decides the installed world, so the corner switch would only confuse it.
+  document.getElementById('langSwitch').hidden = name === 'language';
 }
 
-// Every screen has both EN and PT copy baked in as data attributes would be
-// overkill for ~10 short strings across 6 screens -- a single lookup table is
-// simpler to keep in sync than scattering data-i18n attributes through the HTML.
+// Elements carry data-i18n="key"; applyI18n() (shared.js) fills them from here.
 const STRINGS = {
   en: {
+    windowTitle: 'Welcome to Nexy',
     welcomeTitle: 'Welcome to Nexy',
     welcomeIntro:
       "Nexy is a pretend social network for your classroom. Everything in it is fake, the people, the photos, the arguments, so your students can practise spotting manipulation somewhere it can't hurt anyone. Nexy is ready to use right now, with a complete made-up world already inside it. Nothing is downloaded and nothing is sent anywhere.",
@@ -63,8 +75,21 @@ const STRINGS = {
       'Nexy can now create new content. One more thing worth doing: set a spending limit on your OpenAI account, so Nexy can never cost more than you decide.',
     checking: 'Checking your key...',
     keyWorks: 'Your key works. Nexy can now create new content.',
+    show: 'Show',
+    hide: 'Hide',
+    copy: 'Copy',
+    copied: 'Copied!',
+    copyFailed: "Couldn't copy",
+    continue: 'Continue',
+    back: '\u2190 Back',
+    skipForNow: 'Skip for now',
+    checkAndSave: 'Check and save',
+    getKeyLink: 'Get a key from OpenAI \u2192',
+    openNexy: 'Open Nexy',
+    openLimits: 'Open that page for me',
   },
   pt: {
+    windowTitle: 'Bem-vindo à Nexy',
     welcomeTitle: 'Bem-vindo à Nexy',
     welcomeIntro:
       'A Nexy é uma rede social a fingir para a tua sala de aula. Tudo nela é inventado, as pessoas, as fotos, as discussões, para os teus alunos praticarem a deteção de manipulação sem que isso magoe ninguém a sério. A Nexy está pronta a usar já, com um mundo inventado completo lá dentro. Nada é descarregado e nada é enviado para lado nenhum.',
@@ -97,41 +122,45 @@ const STRINGS = {
       'A Nexy já pode criar conteúdo novo. Mais uma coisa que vale a pena fazer: define um limite de gastos na tua conta OpenAI, para a Nexy nunca poder custar mais do que decidires.',
     checking: 'A verificar a tua chave...',
     keyWorks: 'A tua chave funciona. A Nexy já pode criar conteúdo novo.',
+    show: 'Mostrar',
+    hide: 'Ocultar',
+    copy: 'Copiar',
+    copied: 'Copiado!',
+    copyFailed: 'Não foi possível copiar',
+    continue: 'Continuar',
+    back: '\u2190 Voltar',
+    skipForNow: 'Saltar por agora',
+    checkAndSave: 'Verificar e guardar',
+    getKeyLink: 'Obter uma chave na OpenAI \u2192',
+    openNexy: 'Abrir a Nexy',
+    openLimits: 'Abrir essa página',
   },
 };
 
-function applyStrings() {
-  const t = STRINGS[state.locale] || STRINGS.en;
-  document.getElementById('welcomeTitle').textContent = t.welcomeTitle;
-  document.getElementById('welcomeIntro').textContent = t.welcomeIntro;
-  document.getElementById('skipCardTitle').textContent = t.skipCardTitle;
-  document.getElementById('skipCardBody').textContent = t.skipCardBody;
-  document.getElementById('setupCardTitle').textContent = t.setupCardTitle;
-  document.getElementById('setupCardBody').textContent = t.setupCardBody;
-  document.getElementById('skipKeyBtn').textContent = t.skipCardTitle;
-  document.getElementById('setupKeyBtn').textContent = t.setupCardTitle;
-  document.getElementById('welcomeNote').textContent = t.welcomeNote;
-
-  document.getElementById('passwordTitle').textContent = t.passwordTitle;
-  document.getElementById('passwordIntro').textContent = t.passwordIntro;
-  document.getElementById('passwordGeneratedLabel').textContent = t.passwordGeneratedLabel;
-  document.getElementById('passwordHelper').textContent = t.passwordHelper;
-
-  document.getElementById('keyTitle').textContent = t.keyTitle;
-  document.getElementById('keyIntro').textContent = t.keyIntro;
-  document.getElementById('keyLabel').textContent = t.keyLabel;
-
-  document.getElementById('doneSkipTitle').textContent = t.doneSkipTitle;
-  document.getElementById('doneSkipBody').textContent = t.doneSkipBody;
-  document.getElementById('doneSkipHint').textContent = t.doneSkipHint;
-  document.getElementById('doneKeyTitle').textContent = t.doneKeyTitle;
-  document.getElementById('doneKeyBody').textContent = t.doneKeyBody;
+function t() {
+  return STRINGS[state.uiLocale] || STRINGS.en;
 }
+
+function applyStrings() {
+  applyI18n(STRINGS, state.uiLocale);
+  // Labels that depend on state rather than on language alone.
+  togglePasswordVisibility.textContent = adminPasswordInput.type === 'password' ? t().show : t().hide;
+  toggleKeyVisibility.textContent = apiKeyInput.type === 'password' ? t().show : t().hide;
+  copyPasswordBtn.textContent = t().copy;
+  // A status message already on screen stays in the language it was written in
+  // until the next action replaces it; clearing it would hide an error.
+}
+
+onLocaleSwitch((locale) => {
+  state.uiLocale = normalizeUiLocale(locale);
+  applyStrings();
+});
 
 // --- Screen 1: language ---
 document.querySelectorAll('.lang-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    state.locale = btn.dataset.locale;
+    state.seedLocale = btn.dataset.locale;
+    state.uiLocale = normalizeUiLocale(btn.dataset.locale);
     applyStrings();
     showScreen('welcome');
   });
@@ -162,26 +191,25 @@ const passwordContinueBtn = document.getElementById('passwordContinueBtn');
 togglePasswordVisibility.addEventListener('click', () => {
   const isPassword = adminPasswordInput.type === 'password';
   adminPasswordInput.type = isPassword ? 'text' : 'password';
-  togglePasswordVisibility.textContent = isPassword ? 'Hide' : 'Show';
+  togglePasswordVisibility.textContent = isPassword ? t().hide : t().show;
 });
 
 copyPasswordBtn.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(adminPasswordInput.value);
-    copyPasswordBtn.textContent = 'Copied!';
+    copyPasswordBtn.textContent = t().copied;
   } catch {
     // Never claim success on a failed write -- see main.cjs's
     // setPermissionRequestHandler for why this could previously fail silently.
-    copyPasswordBtn.textContent = "Couldn't copy";
+    copyPasswordBtn.textContent = t().copyFailed;
   }
-  setTimeout(() => (copyPasswordBtn.textContent = 'Copy'), 1500);
+  setTimeout(() => (copyPasswordBtn.textContent = t().copy), 1500);
 });
 
 passwordContinueBtn.addEventListener('click', () => {
   const value = adminPasswordInput.value.trim();
-  const t = STRINGS[state.locale] || STRINGS.en;
   if (value.length < 6) {
-    setStatus(passwordStatus, 'err', t.passwordTooShort);
+    setStatus(passwordStatus, 'err', t().passwordTooShort);
     return;
   }
   state.adminPassword = value;
@@ -205,7 +233,7 @@ const keyCheckBtn = document.getElementById('keyCheckBtn');
 toggleKeyVisibility.addEventListener('click', () => {
   const isPassword = apiKeyInput.type === 'password';
   apiKeyInput.type = isPassword ? 'text' : 'password';
-  toggleKeyVisibility.textContent = isPassword ? 'Hide' : 'Show';
+  toggleKeyVisibility.textContent = isPassword ? t().hide : t().show;
 });
 
 getKeyLink.addEventListener('click', (event) => {
@@ -224,24 +252,23 @@ keySkipBtn.addEventListener('click', () => {
 
 keyCheckBtn.addEventListener('click', async () => {
   const value = apiKeyInput.value.trim();
-  const t = STRINGS[state.locale] || STRINGS.en;
   if (!value) {
-    setStatus(keyStatus, 'err', KEY_ERROR_MESSAGES.empty);
+    setStatus(keyStatus, 'err', keyErrorMessage(state.uiLocale, 'empty'));
     return;
   }
   keyCheckBtn.disabled = true;
-  setStatus(keyStatus, 'info', t.checking);
+  setStatus(keyStatus, 'info', t().checking);
 
   const result = await window.nexySetup.validateApiKey(value);
   if (result.ok) {
     state.openaiApiKey = value;
-    setStatus(keyStatus, 'ok', t.keyWorks);
+    setStatus(keyStatus, 'ok', t().keyWorks);
     setTimeout(() => {
       showScreen('doneKey');
       finish({ openaiApiKey: value, skippedKeySetup: false });
     }, 700);
   } else {
-    setStatus(keyStatus, 'err', KEY_ERROR_MESSAGES[result.reason] || KEY_ERROR_MESSAGES.unknown);
+    setStatus(keyStatus, 'err', keyErrorMessage(state.uiLocale, result.reason));
   }
   keyCheckBtn.disabled = false;
 });
@@ -261,7 +288,8 @@ async function finish(extra) {
   if (finished) return;
   finished = true;
   await window.nexySetup.completeSetup({
-    locale: state.locale,
+    locale: state.seedLocale,
+    uiLocale: state.uiLocale,
     adminPassword: state.adminPassword,
     setupCompleted: true,
     ...extra,
@@ -277,11 +305,15 @@ async function init() {
   state.adminPassword = config.adminPassword || '';
   adminPasswordInput.value = state.adminPassword;
 
+  // Starts in Windows' display language (or the one saved by an earlier,
+  // unfinished run of this wizard); the corner switch changes it.
+  state.uiLocale = normalizeUiLocale(await window.nexySetup.getUiLocale());
+
   const available = await window.nexySetup.getAvailableLocales();
   if (available.length === 1) {
-    // Only one seed locale is actually available -- skip asking a question
-    // whose answer wouldn't change anything.
-    state.locale = available[0];
+    // Only one world ships -- install it whatever language the screens are
+    // shown in, and skip asking a question whose answer wouldn't change it.
+    state.seedLocale = available[0];
     applyStrings();
     showScreen('welcome');
   } else {

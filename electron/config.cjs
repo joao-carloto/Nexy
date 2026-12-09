@@ -64,7 +64,8 @@ const DEFAULTS = {
   openaiApiKey: null,
   adminPassword: null,
   adminTokenSecret: null,
-  locale: null, // null -> not chosen yet; wizard sets 'en' or 'pt'
+  locale: null, // which ready-made world was installed; null -> not chosen yet
+  uiLocale: null, // language Nexy is shown in ('en' | 'pt'); null -> follow Windows
   seedVersion: 0,
   skippedKeySetup: false,
   setupCompleted: false,
