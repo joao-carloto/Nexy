@@ -13,7 +13,12 @@ const { Menu } = require('electron');
 const MENU_LOCALES = ['en', 'pt'];
 const DEFAULT_MENU_LOCALE = 'en';
 
-const TUTORIAL_URL = 'https://www.youtube.com/watch?v=FHFmLkH6OXs';
+// The project website: install, set-up and classroom instructions, kept up to
+// date there so changing them never needs a new Store release.
+const GUIDE_URLS = {
+  en: 'https://joao-carloto.github.io/Nexy/',
+  pt: 'https://joao-carloto.github.io/Nexy/pt/',
+};
 const GITHUB_URL = 'https://github.com/joao-carloto/nexy';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/jo%C3%A3o-carloto-7993b164/';
 
@@ -29,7 +34,7 @@ const STRINGS = {
     resetZoom: 'Reset Zoom',
     fullScreen: 'Full Screen (Esc to exit)',
     help: '&Help',
-    tutorial: 'How to Use Nexy (video)',
+    tutorial: 'How to Use Nexy',
     github: 'Nexy on GitHub',
     contact: 'Contact the Author (LinkedIn)',
   },
@@ -43,7 +48,7 @@ const STRINGS = {
     resetZoom: 'Repor zoom',
     fullScreen: 'Ecrã inteiro (Esc para sair)',
     help: 'A&juda',
-    tutorial: 'Como usar o Nexy (vídeo)',
+    tutorial: 'Como usar o Nexy',
     github: 'Nexy no GitHub',
     contact: 'Contactar o autor (LinkedIn)',
   },
@@ -58,7 +63,8 @@ function normalizeMenuLocale(input) {
 }
 
 function buildAppMenu({ locale, openSettings, openExternal }) {
-  const t = STRINGS[normalizeMenuLocale(locale)];
+  const menuLocale = normalizeMenuLocale(locale);
+  const t = STRINGS[menuLocale];
   const template = [
     {
       label: t.teacher,
@@ -81,7 +87,7 @@ function buildAppMenu({ locale, openSettings, openExternal }) {
     {
       label: t.help,
       submenu: [
-        { label: t.tutorial, click: () => openExternal(TUTORIAL_URL) },
+        { label: t.tutorial, click: () => openExternal(GUIDE_URLS[menuLocale]) },
         { label: t.github, click: () => openExternal(GITHUB_URL) },
         {
           label: t.contact,
