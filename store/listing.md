@@ -150,6 +150,19 @@ A interface está disponível em português e inglês. O mundo de demonstração
 
 https://github.com/joao-carloto/Nexy#privacy-policy
 
+### Website
+
+Under **Properties** (support info), not in the Store listings. It's the link the Store page shows
+for the app. Set to the website in the listing-only submission after 0.0.9 (it was GitHub before):
+
+https://joao-carloto.github.io/Nexy/
+
+### Support contact info
+
+Also under **Properties**. Keep GitHub, where people open issues:
+
+https://github.com/joao-carloto/Nexy/issues
+
 ### What's new in this version
 
 Per-language field under **Store listings** (up to 1,500 characters). Only shown for updates, so
@@ -157,7 +170,7 @@ leave it empty on a first submission. Newest version first; paste only the curre
 
 The text must cover everything since the last version **published in the Store**, not just since
 the previous release: Store users never see versions that were skipped. Published so far: 0.0.5
-(first submission, 2026-12-01), 0.0.7 and 0.0.8 (2026-12-08). 0.0.6 was never submitted, so its
+(first submission, 2026-12-01), 0.0.7 and 0.0.8 (2026-12-08), 0.0.9 (2026-12-09). 0.0.6 was never submitted, so its
 notes are merged into 0.0.7.
 
 #### 0.0.9
