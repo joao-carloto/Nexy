@@ -52,8 +52,10 @@ const POSTS = {
 // Commenters named in the challenge answers.
 const EXTRA_AVATARS = ['adventurer77'];
 
-// Screenshots and logo reused from the README.
-const STATIC_IMAGES = ['logo.png', 'demo_thumbnail.png', 'settings.png', 'project_limits.png'];
+// Screenshots and logo reused from the README. The Settings screenshots
+// (docs/assets/img/settings-en.jpg and settings-pt.jpg) are not built here:
+// they were captured from the app in each language and are kept as they are.
+const STATIC_IMAGES = ['logo.png', 'demo_thumbnail.png', 'project_limits.png'];
 
 fs.mkdirSync(path.join(out, 'posts'), { recursive: true });
 fs.mkdirSync(path.join(out, 'avatars'), { recursive: true });
