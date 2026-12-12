@@ -1,6 +1,6 @@
 # Nexy: Social Network Simulator for Media Literacy
 
-<img src="public/images/logo.png" alt="Nexy logo" width="120" />
+<img src="docs/assets/img/logo-rounded.png" alt="Nexy logo" width="120" />
 
 Nexy is a free, open-source social network simulator to teach media literacy and AI disinformation
 in the classroom.
