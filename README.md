@@ -2,6 +2,8 @@
 
 <img src="docs/assets/img/logo-rounded.png" alt="Nexy logo" width="120" />
 
+[![Tests](https://github.com/joao-carloto/Nexy/actions/workflows/tests.yml/badge.svg)](https://github.com/joao-carloto/Nexy/actions/workflows/tests.yml)
+
 Nexy is a free, open-source social network simulator to teach media literacy and AI disinformation
 in the classroom.
 
@@ -352,6 +354,20 @@ npm run lint:fix
 npm run format
 npm run format:check
 ```
+
+### Tests
+
+```bash
+npm run test:api   # API tests (node:test), about 10 s
+npx playwright install chromium   # once, to download the browser
+npm run test:e2e   # browser tests (Playwright)
+npm test           # both
+```
+
+The tests start a real Nexy server on a temporary copy of the seed database and replace the OpenAI
+API with a local mock, so they need no API key, cost nothing and never touch your own data. They run
+on every push ([Tests workflow](.github/workflows/tests.yml)). See [TESTING.md](TESTING.md) for the
+strategy, what is covered and what isn't.
 
 ### Page to API Route Map
 
