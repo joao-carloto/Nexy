@@ -39,7 +39,7 @@ async function loadPosts() {
         <p class="post-card-text">${post.postText.substring(0, 250)}...</p>
         <img src="/post_images/${post.imageFileName}" alt="Post Image" class="post-card-image" onclick="viewPost('${post.id}')" onerror="this.remove()" />
         <div class="post-card-footer">
-          <button class="post-card-view-btn" onclick="viewPost('${post.id}')">${t('latestPosts.viewPost', 'View Post')}</button>
+          <button class="post-card-view-btn" onclick="viewPost('${post.id}')" data-i18n="latestPosts.viewPost">${t('latestPosts.viewPost', 'View Post')}</button>
         </div>
       `;
         postsContainer.appendChild(postElement);
