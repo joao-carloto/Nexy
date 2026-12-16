@@ -41,6 +41,7 @@
   "license": "MIT",
   "type": "module",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
     "electron": "^43.4.0",

@@ -361,7 +361,7 @@ npm run format:check
 npm run test:unit  # unit tests (translation files), under a second
 npm run test:api   # API tests (node:test), about 10 s
 npx playwright install chromium   # once, to download the browser
-npm run test:e2e   # browser tests (Playwright)
+npm run test:e2e   # browser tests (Playwright): the app, the website and accessibility
 npm test           # all three
 npm run test:live  # optional: real OpenAI API, needs a key, about 3 US cents
 ```

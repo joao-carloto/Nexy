@@ -27,7 +27,7 @@ export default [
   {
     // Playwright tests run in Node, but the callbacks passed to page.evaluate()
     // run in the browser page.
-    files: ['tests/e2e/**/*.mjs'],
+    files: ['tests/e2e/**/*.mjs', 'tests/website/**/*.mjs'],
     languageOptions: {
       globals: {
         ...globals.browser,

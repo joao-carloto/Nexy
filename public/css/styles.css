@@ -31,11 +31,13 @@
   --accent-hover: #15507c;
   --accent-light: #3b8fd4;
   --accent-soft: #74bbee;
-  --success: #28a745;
-  --success-hover: #218838;
+  /* Button colours are dark enough for white text (WCAG AA, 4.5:1; checked by
+     tests/e2e/accessibility.spec.mjs). */
+  --success: #1e7e34;
+  --success-hover: #19692c;
   --success-text: #1a7a3c;
-  --danger: #ff4d4d;
-  --danger-hover: #c9001a;
+  --danger: #c62828;
+  --danger-hover: #a51d1d;
   --danger-text: #c0392b;
 }
 
@@ -760,7 +762,7 @@ select:hover {
 }
 
 .post-card-date {
-  color: #8a94a6;
+  color: #5f6b7d;
   font-size: 0.82rem;
 }
 
@@ -908,9 +910,16 @@ select:hover {
   margin-bottom: 5px;
 }
 
+/* Bot replies start with the student's name as a red @mention, stored as HTML
+   with an inline style (color: red), so it can only be darkened from here.
+   Plain red on white is too light to read comfortably. */
+.comment-text span[style*='color: red'] {
+  color: #c62828 !important;
+}
+
 .comment-date {
   font-size: 0.8em;
-  color: #999;
+  color: #6b6b6b;
 }
 
 .delete-post-button {
@@ -921,7 +930,7 @@ select:hover {
   color: #fff;
   background-color: var(--danger);
   border-radius: 50px;
-  box-shadow: 0 4px 14px rgba(255, 77, 77, 0.35);
+  box-shadow: 0 4px 14px rgba(198, 40, 40, 0.35);
   transition:
     background-color 0.2s ease,
     box-shadow 0.2s ease,

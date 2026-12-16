@@ -16,6 +16,10 @@ classroom:
    message, not a crash.
 5. **The main classroom flows work in a real browser:** reading the feed, commenting and getting a
    bot reply, generating a post, managing posts, switching language.
+6. **Everyone can use it:** pages meet WCAG 2.1 AA (the level schools and other public bodies in
+   the EU must meet), checked automatically with axe-core.
+7. **The website works:** it's where teachers find Nexy and the "Spot the fake" challenge they use
+   in class.
 
 ## How the tests run
 
@@ -63,17 +67,25 @@ files run in parallel without sharing state. About 10 seconds.
 
 ### Browser tests: `npm run test:e2e`
 
-Playwright with Chromium, against one server shared by all tests (run one at a time). About 20
-seconds. Traces and screenshots are kept for failed tests; in CI the HTML report is uploaded as an
-artifact.
+Playwright with Chromium, in two projects: `app` (`tests/e2e`, against one Nexy server shared by
+all tests, run one at a time) and `website` (`tests/website`, the files in `docs/` served locally by
+[tests/support/website-server.mjs](tests/support/website-server.mjs), with every request outside it
+blocked). About 1.5 minutes. Traces and screenshots are kept for failed tests; in CI the HTML report
+is uploaded as an artifact. Run one project with `npx playwright test --project website`.
 
-| File                                             | Covers                                                                                          |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| [feed.spec.mjs](tests/e2e/feed.spec.mjs)         | Feed shows the posts, opening a post, unknown post link                                         |
-| [comments.spec.mjs](tests/e2e/comments.spec.mjs) | A student comment gets a bot reply naming the student; the bot comment button                   |
-| [bot-post.spec.mjs](tests/e2e/bot-post.spec.mjs) | A teacher generates a fake-news post and lands on it; it tops the feed                          |
-| [admin.spec.mjs](tests/e2e/admin.spec.mjs)       | Post management needs the password; deleting a post through the page                            |
-| [language.spec.mjs](tests/e2e/language.spec.mjs) | Switching to Portuguese and keeping it after a reload; the feed and post pages fully translated |
+Accessibility checks use axe-core through [tests/support/axe.mjs](tests/support/axe.mjs), which
+reports each problem once with the number of elements that have it, instead of a line per element.
+
+| File                                                                   | Covers                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [feed.spec.mjs](tests/e2e/feed.spec.mjs)                               | Feed shows the posts, opening a post, unknown post link                                                                                                                                                                                                                                                                                                                                                                                    |
+| [comments.spec.mjs](tests/e2e/comments.spec.mjs)                       | A student comment gets a bot reply naming the student; the bot comment button                                                                                                                                                                                                                                                                                                                                                              |
+| [bot-post.spec.mjs](tests/e2e/bot-post.spec.mjs)                       | A teacher generates a fake-news post and lands on it; it tops the feed                                                                                                                                                                                                                                                                                                                                                                     |
+| [admin.spec.mjs](tests/e2e/admin.spec.mjs)                             | Post management needs the password; deleting a post through the page                                                                                                                                                                                                                                                                                                                                                                       |
+| [language.spec.mjs](tests/e2e/language.spec.mjs)                       | Switching to Portuguese and keeping it after a reload; the feed and post pages fully translated                                                                                                                                                                                                                                                                                                                                            |
+| [accessibility.spec.mjs](tests/e2e/accessibility.spec.mjs)             | Every student and teacher page, once its content has loaded, and the feed in Portuguese                                                                                                                                                                                                                                                                                                                                                    |
+| [website/site.spec.mjs](tests/website/site.spec.mjs)                   | Both languages: no script errors or missing files, every image loads, in-page links have a target, no duplicate ids, the Store button, https links, fits a phone screen; English and Portuguese have the same sections, 20 challenge posts and images; the language switch; the challenge (menu link opens it, links to a post, hint and answer only on request, Expand/Collapse all, both print buttons and the page restored afterwards) |
+| [website/accessibility.spec.mjs](tests/website/accessibility.spec.mjs) | Both languages, as first shown and with every section, hint and answer open                                                                                                                                                                                                                                                                                                                                                                |
 
 ### Live tests with the real OpenAI API: `npm run test:live`
 
@@ -123,6 +135,13 @@ Each one stays covered by a regression test.
   "Comments:" on the post page and the Delete button, confirmation and error on the post
   management page were hard-coded in English.
 
+- **Text too light to read** (fixed; [accessibility.spec.mjs](tests/e2e/accessibility.spec.mjs),
+  [website/accessibility.spec.mjs](tests/website/accessibility.spec.mjs)). Post and comment dates,
+  the green and red buttons and the red @mention in bot replies were below the WCAG minimum
+  contrast (4.5:1, as low as 2.84). They're now darker shades of the same colours. On the teacher
+  login page the hint under the button was near-black text on the black box (contrast 1.09), so
+  practically invisible.
+
 A bug that can't be fixed straight away can be kept as a test marked `test.fail()`: it passes while
 the bug exists and fails once it's fixed, as a reminder to remove the marker.
 
@@ -134,8 +153,10 @@ the bug exists and fails once it's fixed, as a reminder to remove the marker.
   marked images), but whether the generated posts are good teaching material is reviewed by hand
   (see `content-review.md`).
 - **Rate limits**: the windows are 15 minutes; testing them needs a configurable window.
-- **The website** (`docs/`): links, the "Spot the fake" challenge and accessibility checks are a
-  good next step for Playwright.
+- **Links to other sites** from the website (Store, GitHub, the feedback forms): the tests check
+  they're https but don't open them, so a run never depends on other sites being up.
+- **Accessibility beyond what axe can detect** (about a third of WCAG): keyboard-only use and screen
+  readers still need a manual check.
 
 ## Writing a new test
 
@@ -143,5 +164,6 @@ the bug exists and fails once it's fixed, as a reminder to remove the marker.
 - API: copy the `before`/`after` pattern from an existing file; use `startNexy()` for a server with
   no AI or `startNexy({ openaiBaseURL: mock.url })` with `startMockOpenAI()` for AI routes.
   `mock.setTextReply(fn)` controls what the "model" answers; `mock.requests` shows what was asked.
+- Accessibility: call `expectAccessible(page)` once the content you want checked is on screen.
 - Browser: tests share one server, so don't depend on what other tests created; read the current
   state through the `request` fixture (as the existing tests do) instead of hard-coding counts.
