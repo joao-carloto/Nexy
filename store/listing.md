@@ -16,7 +16,7 @@ Before pasting, check that the facts still hold for the version being submitted:
   language: new bot posts and rewritten student posts use the interface language at creation time;
   bot comments and replies use the language stored on the post; campaign (PsyOp) posts follow the
   language the objective and target are typed in.
-- Teachers can delete posts (with their comments) and bot accounts, but not individual comments.
+- Teachers can delete posts (with their comments), single comments (since 0.0.10) and bot accounts.
 - OpenAI prices change, so the descriptions quote only a rough upper bound: under one cent
   (US$0.01 / 0,01 €) per new post. Re-check it if Nexy switches models or image quality. As of
   2026-12, a bot post costs about US$0.007: one low-quality 1024×1024 image (~US$0.006) plus
@@ -54,7 +54,7 @@ CREATE NEW CONTENT LIVE (OPTIONAL)
 With your own OpenAI API key (a paid, pay-as-you-go service from OpenAI), Nexy can generate new posts, comments, images and disinformation campaigns during the lesson, in English or Portuguese. At current OpenAI prices, a new post typically costs less than US$0.01 (one cent), so a whole lesson usually costs a few cents. Your key is stored only on your computer.
 
 CLASSROOM MODE
-Students can join from their own computers or phones on the same local network and share the same world. A teacher-only password keeps the admin screens away from students, and the teacher can delete any post or bot account.
+Students can join from their own computers or phones on the same local network and share the same world. A teacher-only password keeps the admin screens away from students, and the teacher can delete any post, comment or bot account.
 
 FREE AND OPEN SOURCE
 Made by a volunteer and released under the MIT license. Guides, lesson ideas and a demo video: joao-carloto.github.io/Nexy · Source code: github.com/joao-carloto/nexy
@@ -113,7 +113,7 @@ CRIAR CONTEÚDO NOVO EM DIRETO (OPCIONAL)
 Com a sua própria chave da API da OpenAI (um serviço pago, por utilização, da OpenAI), o Nexy gera novas publicações, comentários, imagens e campanhas de desinformação durante a aula, em português ou inglês. Aos preços atuais da OpenAI, cada publicação nova custa normalmente menos de 0,01 € (um cêntimo), por isso uma aula inteira custa poucos cêntimos. A chave fica guardada apenas no seu computador.
 
 MODO SALA DE AULA
-Os alunos podem entrar a partir dos seus computadores ou telemóveis, na mesma rede local, e partilhar o mesmo mundo. Uma palavra-passe exclusiva do professor protege os ecrãs de administração, e o professor pode apagar qualquer publicação ou conta de bot.
+Os alunos podem entrar a partir dos seus computadores ou telemóveis, na mesma rede local, e partilhar o mesmo mundo. Uma palavra-passe exclusiva do professor protege os ecrãs de administração, e o professor pode apagar qualquer publicação, comentário ou conta de bot.
 
 GRATUITO E DE CÓDIGO ABERTO
 Feito por um voluntário e distribuído com a licença MIT. Guias, ideias de aulas e vídeo de demonstração: joao-carloto.github.io/Nexy/pt · Código-fonte: github.com/joao-carloto/nexy
@@ -172,6 +172,32 @@ The text must cover everything since the last version **published in the Store**
 the previous release: Store users never see versions that were skipped. Published so far: 0.0.5
 (first submission, 2026-12-01), 0.0.7 and 0.0.8 (2026-12-08), 0.0.9 (2026-12-09). 0.0.6 was never submitted, so its
 notes are merged into 0.0.7.
+
+#### 0.0.10
+
+English (en-us):
+
+```text
+- Security fix for classroom mode: a student post could carry hidden code that ran on the teacher's and other students' screens. Please update.
+- Teachers can now delete a single comment without deleting the whole post: log in as the teacher, open the post and use the Delete button next to the comment.
+- In Teacher > Manage Posts, clicking a picture opens the post, so you can read it before deleting it.
+- New Help > About Nexy shows which version of Nexy you have.
+- Fixed: a photo uploaded with a student post was kept on the computer when the post could not be created.
+- Easier to read: dates, buttons, @mentions and the login hint are darker, to meet accessibility contrast guidelines.
+- More of the interface is translated into Portuguese, including the post dates, the comments heading and the post management buttons.
+```
+
+Português (pt-pt):
+
+```text
+- Correção de segurança no modo sala de aula: uma publicação de aluno podia levar código escondido que corria nos ecrãs do professor e dos outros alunos. Recomenda-se a atualização.
+- O professor pode agora apagar um único comentário sem apagar a publicação inteira: entre como professor, abra a publicação e use o botão Apagar junto ao comentário.
+- Em Professor > Gerir Posts, clicar numa imagem abre a publicação, para a poder ler antes de a apagar.
+- Novo: Ajuda > Sobre o Nexy mostra a versão do Nexy que tem instalada.
+- Corrigido: a fotografia enviada com uma publicação de aluno ficava guardada no computador quando a publicação não podia ser criada.
+- Mais fácil de ler: datas, botões, @menções e a dica de início de sessão estão mais escuros, de acordo com as recomendações de contraste para acessibilidade.
+- Mais partes da interface traduzidas para português, incluindo as datas das publicações, o título dos comentários e os botões de gestão de publicações.
+```
 
 #### 0.0.9
 

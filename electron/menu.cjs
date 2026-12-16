@@ -37,6 +37,13 @@ const STRINGS = {
     tutorial: 'How to Use Nexy',
     github: 'Nexy on GitHub',
     contact: 'Contact the Author (LinkedIn)',
+    about: 'About Nexy',
+    aboutTitle: 'About Nexy',
+    aboutVersion: 'Version',
+    aboutDetail:
+      'A social network simulator for teaching media literacy and AI disinformation.\nFree and open source (MIT license).',
+    aboutWebsite: 'Website',
+    aboutClose: 'Close',
   },
   pt: {
     teacher: '&Professor',
@@ -51,6 +58,13 @@ const STRINGS = {
     tutorial: 'Como usar o Nexy',
     github: 'Nexy no GitHub',
     contact: 'Contactar o autor (LinkedIn)',
+    about: 'Sobre o Nexy',
+    aboutTitle: 'Sobre o Nexy',
+    aboutVersion: 'Versão',
+    aboutDetail:
+      'Um simulador de rede social para ensinar literacia mediática e desinformação gerada por IA.\nGratuito e de código aberto (licença MIT).',
+    aboutWebsite: 'Site',
+    aboutClose: 'Fechar',
   },
 };
 
@@ -62,7 +76,25 @@ function normalizeMenuLocale(input) {
   return MENU_LOCALES.includes(primary) ? primary : DEFAULT_MENU_LOCALE;
 }
 
-function buildAppMenu({ locale, openSettings, openExternal }) {
+// Options for the Help > About Nexy message box (dialog.showMessageBox in
+// main.cjs). The version comes from app.getVersion(), i.e. package.json, so it
+// is always the version of the build that is running, in the .exe and the Store
+// package alike. Button 0 opens the website; button 1 (also Esc) closes.
+function aboutDialogOptions(locale, version) {
+  const t = STRINGS[normalizeMenuLocale(locale)];
+  return {
+    type: 'info',
+    title: t.aboutTitle,
+    message: `Nexy - Media Literacy\n${t.aboutVersion} ${version}`,
+    detail: t.aboutDetail,
+    buttons: [t.aboutWebsite, t.aboutClose],
+    defaultId: 1,
+    cancelId: 1,
+    noLink: true,
+  };
+}
+
+function buildAppMenu({ locale, openSettings, openExternal, openAbout }) {
   const menuLocale = normalizeMenuLocale(locale);
   const t = STRINGS[menuLocale];
   const template = [
@@ -97,10 +129,12 @@ function buildAppMenu({ locale, openSettings, openExternal }) {
           // project maintainer, not something a student should be handed.
           click: () => openExternal(LINKEDIN_URL),
         },
+        { type: 'separator' },
+        { label: t.about, click: () => openAbout(menuLocale) },
       ],
     },
   ];
   return Menu.buildFromTemplate(template);
 }
 
-module.exports = { buildAppMenu, normalizeMenuLocale };
+module.exports = { buildAppMenu, normalizeMenuLocale, aboutDialogOptions, GUIDE_URLS };

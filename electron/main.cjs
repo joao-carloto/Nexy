@@ -5,14 +5,14 @@
 // and admin auth depends on an HttpOnly SameSite=Strict cookie, both of which
 // require a real http(s) origin.
 const path = require('path');
-const { app, BrowserWindow, Menu, shell, session, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, shell, session, ipcMain, dialog } = require('electron');
 
 const { startServer } = require('./server-lifecycle.cjs');
 const { loadConfig, updateConfig, generateAdminPassword, generateTokenSecret } = require('./config.cjs');
 const { runSeedIfNeeded, seedRootFor, readManifest } = require('./seed.cjs');
 const { validateApiKey } = require('./api-key-validation.cjs');
 const { getLanAddress } = require('./lan-address.cjs');
-const { buildAppMenu, normalizeMenuLocale } = require('./menu.cjs');
+const { buildAppMenu, normalizeMenuLocale, aboutDialogOptions, GUIDE_URLS } = require('./menu.cjs');
 
 const SUPPORTED_LOCALES = ['en', 'pt'];
 
@@ -155,8 +155,18 @@ if (!gotSingleInstanceLock) {
         locale: menuLocale,
         openSettings: () => createSettingsWindow(),
         openExternal: (url) => shell.openExternal(url),
+        openAbout: (aboutLocale) => showAboutDialog(aboutLocale),
       })
     );
+  }
+
+  // Help > About Nexy: name, version and licence, with a button to the website.
+  async function showAboutDialog(locale) {
+    const options = aboutDialogOptions(locale, app.getVersion());
+    const { response } = mainWindow
+      ? await dialog.showMessageBox(mainWindow, options)
+      : await dialog.showMessageBox(options);
+    if (response === 0) shell.openExternal(GUIDE_URLS[normalizeMenuLocale(locale)]);
   }
 
   async function createMainWindow(baseUrl) {

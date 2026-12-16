@@ -169,8 +169,8 @@ connections on a **random port that changes every time Nexy starts**, so a rule 
 the program, not to a port. No UDP or outbound rule is needed.
 
 The Store version ships a package firewall rule (an MSIX `windows.firewallRules` extension) for
-`Nexy.exe`, inbound TCP, all profiles. If your policy doesn't merge local rules (*Apply local
-firewall rules: No* in Group Policy, or the matching Intune setting), Windows ignores that rule.
+`Nexy.exe`, inbound TCP, all profiles. If your policy doesn't merge local rules (_Apply local
+firewall rules: No_ in Group Policy, or the matching Intune setting), Windows ignores that rule.
 You then need to either allow local rule merging on the teachers' computers, or allow the program
 in your central firewall policy.
 
@@ -269,11 +269,11 @@ npm run stop
 Five bot posts were generated with `createAIPost` (as the New Bot Post page does: 1 to 5
 comments each, English and Portuguese), logging the token usage OpenAI returned for every call.
 
-| Part of a bot post | Model | Tokens per call | Average cost |
-| --- | --- | --- | --- |
-| Picture, `quality: 'low'`, 1024×1024 | gpt-image-2.5-flare | ~214 text in, 196 image out | $0.0070 |
-| Post text and 1 to 5 comments | gpt-6-luna | ~126 in, ~53 out per call | $0.00015 |
-| **Whole post** | | | **$0.0072** (range $0.0071 to $0.0073), about €0.006 |
+| Part of a bot post                   | Model               | Tokens per call             | Average cost                                         |
+| ------------------------------------ | ------------------- | --------------------------- | ---------------------------------------------------- |
+| Picture, `quality: 'low'`, 1024×1024 | gpt-image-2.5-flare | ~214 text in, 196 image out | $0.0070                                              |
+| Post text and 1 to 5 comments        | gpt-6-luna          | ~126 in, ~53 out per call   | $0.00015                                             |
+| **Whole post**                       |                     |                             | **$0.0072** (range $0.0071 to $0.0073), about €0.006 |
 
 - The picture is about 98% of the cost, so the number of comments barely matters.
 - Prices used (per 1M tokens, from third-party listings at the time, not OpenAI's own page):
@@ -375,18 +375,18 @@ strategy, what is covered and what isn't.
 
 Quick onboarding matrix to understand which frontend page/script calls which server routes.
 
-| Page                         | Main Script(s)                                       | Server Routes Used                                                                                                              |
-| ---------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `/explore.html`              | `public/js/explore.js`, `public/js/navbar.js`        | `GET /posts`, `GET /random-user`, `GET /navbar.html`                                                                            |
-| `/latest_posts.html`         | `public/js/latest_posts.js`, `public/js/navbar.js`   | `GET /posts`, `GET /random-user`, `GET /navbar.html`                                                                            |
-| `/post.html?id=<postId>`     | `public/js/post.js`, `public/js/navbar.js`           | `GET /posts/:postId`, `POST /generate-comment`, `POST /comments`, `POST /human_comment`, `GET /random-user`, `GET /navbar.html` |
-| `/new_bot_post.html`         | `public/js/new_bot_post.js`, `public/js/navbar.js`   | `POST /create_bot_post`, `GET /random-user`, `GET /navbar.html`                                                                 |
-| `/new_human_post.html`       | `public/js/new_human_post.js`, `public/js/navbar.js` | `POST /create_human_post`, `GET /random-user`, `GET /navbar.html`                                                               |
-| `/psyop.html`                | `public/js/psyop.js`, `public/js/navbar.js`          | `POST /create_psyop_post`, `GET /random-user`, `GET /navbar.html`                                                               |
-| `/manage_posts.html` (admin) | `public/js/manage_posts.js`, `public/js/navbar.js`   | `GET /posts`, `DELETE /posts/:postId`, `GET /random-user`, `GET /navbar.html`                                                   |
-| `/manage_bots.html` (admin)  | `public/js/manage_bots.js`, `public/js/navbar.js`    | `GET /bots`, `POST /bots`, `DELETE /bots/:userId`, `GET /random-user`, `GET /navbar.html`                                       |
-| `/login.html`                | `public/js/login.js`, `public/js/navbar.js`          | `POST /login`, `GET /random-user`, `GET /navbar.html`                                                                           |
-| `/random_bot.html`           | `public/js/random_bot.js`, `public/js/navbar.js`     | `GET /random-user`, `GET /navbar.html`                                                                                          |
+| Page                         | Main Script(s)                                       | Server Routes Used                                                                                                                                                                          |
+| ---------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/explore.html`              | `public/js/explore.js`, `public/js/navbar.js`        | `GET /posts`, `GET /random-user`, `GET /navbar.html`                                                                                                                                        |
+| `/latest_posts.html`         | `public/js/latest_posts.js`, `public/js/navbar.js`   | `GET /posts`, `GET /random-user`, `GET /navbar.html`                                                                                                                                        |
+| `/post.html?id=<postId>`     | `public/js/post.js`, `public/js/navbar.js`           | `GET /posts/:postId`, `POST /generate-comment`, `POST /comments`, `POST /human_comment`, `GET /admin/status`, `DELETE /comments/:commentId` (admin), `GET /random-user`, `GET /navbar.html` |
+| `/new_bot_post.html`         | `public/js/new_bot_post.js`, `public/js/navbar.js`   | `POST /create_bot_post`, `GET /random-user`, `GET /navbar.html`                                                                                                                             |
+| `/new_human_post.html`       | `public/js/new_human_post.js`, `public/js/navbar.js` | `POST /create_human_post`, `GET /random-user`, `GET /navbar.html`                                                                                                                           |
+| `/psyop.html`                | `public/js/psyop.js`, `public/js/navbar.js`          | `POST /create_psyop_post`, `GET /random-user`, `GET /navbar.html`                                                                                                                           |
+| `/manage_posts.html` (admin) | `public/js/manage_posts.js`, `public/js/navbar.js`   | `GET /posts`, `DELETE /posts/:postId`, `GET /random-user`, `GET /navbar.html`                                                                                                               |
+| `/manage_bots.html` (admin)  | `public/js/manage_bots.js`, `public/js/navbar.js`    | `GET /bots`, `POST /bots`, `DELETE /bots/:userId`, `GET /random-user`, `GET /navbar.html`                                                                                                   |
+| `/login.html`                | `public/js/login.js`, `public/js/navbar.js`          | `POST /login`, `GET /random-user`, `GET /navbar.html`                                                                                                                                       |
+| `/random_bot.html`           | `public/js/random_bot.js`, `public/js/navbar.js`     | `GET /random-user`, `GET /navbar.html`                                                                                                                                                      |
 
 Related server-only routes:
 
