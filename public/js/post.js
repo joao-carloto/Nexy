@@ -68,6 +68,35 @@ document.addEventListener('DOMContentLoaded', () => {
     if (overlay) overlay.classList.add('hidden');
   }
 
+  // adminAuth is an HttpOnly cookie, so ask the server whether the teacher is logged in.
+  // The delete buttons are only a convenience: DELETE /comments/:commentId checks the session itself.
+  async function isAdminSession() {
+    try {
+      const response = await fetch('/admin/status');
+      return response.ok && (await response.json()).authenticated === true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function deleteComment(commentId) {
+    if (
+      !confirm(
+        t('post.confirmDeleteComment', 'Are you sure you want to delete this comment? This action cannot be undone.')
+      )
+    ) {
+      return;
+    }
+    try {
+      const response = await fetch(`/comments/${commentId}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error('Failed to delete comment: ' + response.status);
+      loadPost();
+    } catch (error) {
+      console.error('Error deleting comment:', error);
+      alert(t('post.deleteCommentFailed', 'Failed to delete comment. Please try again.'));
+    }
+  }
+
   // Load the post details
   async function loadPost() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -90,6 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
         throw new Error('Failed to load post: ' + response.status);
       }
       const post = await response.json();
+      const isAdmin = await isAdminSession();
       if (!post || post.error || !post.postText) {
         // Unexpected structure / error field present
         window.location.href = '/404.html';
@@ -122,6 +152,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="comment-header">
                   <img src="${thumbSrc}" alt="${comment.userId}" class="comment-author-thumbnail" onerror="this.src='images/logo.png'" />
                   <p class="comment-user">${comment.userId}</p>
+                  ${
+                    isAdmin
+                      ? `<button type="button" class="delete-comment-button" data-comment-id="${Number(comment.commentId)}" data-i18n="post.deleteComment">${t('post.deleteComment', 'Delete')}</button>`
+                      : ''
+                  }
                 </div>
                 <p class="comment-text">${comment.commentText}</p>
                 <p class="comment-date"><span data-i18n="post.createdAt">${t('post.createdAt', 'Created at:')}</span> ${formatDate(comment.createdAt)}</p>
@@ -259,6 +294,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // Attach event listeners
   addBotCommentButton.addEventListener('click', generateAndAddComment);
   commentForm.addEventListener('submit', addHumanComment);
+  // The comment list is re-rendered on every load, so listen once on its container.
+  document.getElementById('post').addEventListener('click', (event) => {
+    const button = event.target.closest('.delete-comment-button');
+    if (button) deleteComment(button.dataset.commentId);
+  });
 
   // Load the post on page load
   loadPost();

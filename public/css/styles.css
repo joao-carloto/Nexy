@@ -853,6 +853,17 @@ select:hover {
     box-shadow 0.2s ease;
 }
 
+/* Manage Posts: the thumbnail is a link to the post (public/js/manage_posts.js). */
+.post-thumbnail-link {
+  display: block;
+  border-radius: 10px;
+}
+
+.post-thumbnail-link:focus-visible {
+  outline: 3px solid var(--accent-light);
+  outline-offset: 3px;
+}
+
 .thumbnail-image:hover {
   transform: scale(1.04);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
@@ -935,6 +946,20 @@ select:hover {
     background-color 0.2s ease,
     box-shadow 0.2s ease,
     transform 0.2s ease;
+}
+
+/* Teacher-only, at the right end of each comment's header (public/js/post.js). */
+.delete-comment-button {
+  display: inline-block;
+  width: auto;
+  margin: 0 0 0 auto;
+  padding: 4px 12px;
+  font-size: 0.85em;
+  background-color: var(--danger);
+}
+
+.delete-comment-button:hover {
+  background-color: var(--danger-hover);
 }
 
 .delete-post-button:hover {

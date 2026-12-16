@@ -19,13 +19,19 @@ async function loadPostsWithDeleteButtons() {
 
         const postElement = document.createElement('div');
         postElement.className = 'post-thumbnail';
+        // The thumbnail links to the post, so the teacher can read it before deleting it
+        // and delete single comments there. A real link also works with the keyboard and Ctrl+click.
+        // If the image is missing, the link falls back to its text, so the post can still be opened.
         postElement.innerHTML = `
-            <img
-              src="/thumbnails/post_images/${thumbnailFileName}"
-              alt="Post Thumbnail"
-              class="thumbnail-image"
-              onerror="this.remove()"
-            >
+            <a href="/post.html?id=${encodeURIComponent(post.id)}" class="post-thumbnail-link">
+              <img
+                src="/thumbnails/post_images/${thumbnailFileName}"
+                alt="${t('managePosts.openPost', 'Open post')}"
+                data-i18n-alt="managePosts.openPost"
+                class="thumbnail-image"
+                onerror="this.replaceWith(this.alt)"
+              >
+            </a>
             <button class="delete-post-button" onclick="deletePost('${post.id}')" data-i18n="managePosts.delete">${t('managePosts.delete', 'Delete')}</button>
           `;
         postsContainer.appendChild(postElement);

@@ -90,7 +90,8 @@
     "heading": "Manage Posts",
     "delete": "Delete",
     "confirmDelete": "Are you sure you want to delete this post? This action cannot be undone.",
-    "deleteFailed": "Failed to delete post. Please try again."
+    "deleteFailed": "Failed to delete post. Please try again.",
+    "openPost": "Open post"
   },
   "newBotPost": {
     "pageTitle": "New Bot Post",
@@ -120,7 +121,10 @@
     "commentToneNeutral": "Neutral",
     "commentToneNegative": "Negative",
     "createdAt": "Created at:",
-    "comments": "Comments:"
+    "comments": "Comments:",
+    "deleteComment": "Delete",
+    "confirmDeleteComment": "Are you sure you want to delete this comment? This action cannot be undone.",
+    "deleteCommentFailed": "Failed to delete comment. Please try again."
   },
   "psyop": {
     "pageTitle": "New PsyOp",

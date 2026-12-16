@@ -719,6 +719,29 @@ app.delete('/posts/:postId', (req, res) => {
   });
 });
 
+// Route: delete a single comment, leaving the post and its other comments (admin only).
+// Used by: per-comment delete button in public/js/post.js, shown only to a logged-in teacher.
+// Bot replies to the deleted comment are not removed with it: the teacher deletes them separately.
+app.delete('/comments/:commentId', (req, res) => {
+  if (!isAdmin(req)) {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  const commentId = Number(req.params.commentId);
+  if (!Number.isInteger(commentId) || commentId <= 0) {
+    return res.status(400).json({ error: 'Invalid comment id' });
+  }
+  db.run('DELETE FROM comments WHERE commentId = ?', [commentId], function (err) {
+    if (err) {
+      console.error('Error deleting comment:', err.message);
+      return res.status(500).json({ error: 'Failed to delete comment' });
+    }
+    if (this.changes === 0) {
+      return res.status(404).json({ error: 'Comment not found' });
+    }
+    res.status(200).json({ message: 'Comment deleted successfully' });
+  });
+});
+
 // Route: AI-assisted comment generation for a given post and tone.
 // Used by: "generate comment" helper action in public/js/post.js.
 app.post('/generate-comment', aiGenerationLimiter, requireAI, async (req, res) => {

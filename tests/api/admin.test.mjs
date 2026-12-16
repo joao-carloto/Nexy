@@ -100,6 +100,39 @@ test('deleting a post needs a session, then removes the post', async () => {
   assert.equal((await request(`/posts/${id}`)).status, 404, 'the post is gone');
 });
 
+test('deleting a comment needs a session, then removes only that comment', async () => {
+  const { posts } = await (await request('/posts?limit=1000')).json();
+  let post;
+  for (const { id } of posts) {
+    const candidate = await (await request(`/posts/${id}`)).json();
+    if (candidate.comments.length >= 2) {
+      post = candidate;
+      break;
+    }
+  }
+  assert.ok(post, 'the seed has a post with at least two comments');
+  const [target, ...others] = post.comments;
+
+  const anonymous = await request(`/comments/${target.commentId}`, { method: 'DELETE' });
+  assert.equal(anonymous.status, 403);
+
+  const admin = await request(`/comments/${target.commentId}`, { method: 'DELETE', ...asAdmin() });
+  assert.equal(admin.status, 200);
+
+  const after = await (await request(`/posts/${post.id}`)).json();
+  assert.equal(after.postText, post.postText, 'the post is still there');
+  assert.deepEqual(
+    after.comments.map((c) => c.commentId),
+    others.map((c) => c.commentId),
+    'only the chosen comment is gone'
+  );
+
+  const again = await request(`/comments/${target.commentId}`, { method: 'DELETE', ...asAdmin() });
+  assert.equal(again.status, 404, 'an already deleted comment is not found');
+  const invalid = await request('/comments/not-a-number', { method: 'DELETE', ...asAdmin() });
+  assert.equal(invalid.status, 400);
+});
+
 test('deleting a bot moves its posts to the "deleted user" account instead of orphaning them', async () => {
   const { posts } = await (await request('/posts?limit=1000')).json();
   const post = posts.find((p) => p.userId !== 'deleted_user');
