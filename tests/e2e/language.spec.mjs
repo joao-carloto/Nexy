@@ -31,6 +31,15 @@ test('the feed buttons change language without a reload', async ({ page }) => {
   await expect(page.locator('.post-card-view-btn').last()).toHaveText(pt.latestPosts.viewPost);
 });
 
+test('a post page in Portuguese has its labels translated', async ({ page, request }) => {
+  const { posts } = await (await request.get('/posts?limit=1')).json();
+  await page.addInitScript(() => localStorage.setItem('nexy.locale', 'pt'));
+  await page.goto(`/post.html?id=${posts[0].id}`);
+
+  await expect(page.getByRole('heading', { name: pt.post.comments })).toBeVisible();
+  await expect(page.locator('.post-date')).toContainText(pt.post.createdAt);
+});
+
 test('the feed buttons are in Portuguese when the feed opens in Portuguese', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('nexy.locale', 'pt'));
   await page.goto('/latest_posts.html');

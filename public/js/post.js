@@ -111,8 +111,8 @@ document.addEventListener('DOMContentLoaded', () => {
               ? `<img src="/post_images/${post.imageFileName}" alt="Post Image" class="post-image" onerror="this.remove()">`
               : ''
           }
-          <p class="post-date">Created at: ${formatDate(post.createdAt)}</p>
-          <h4>Comments:</h4>
+          <p class="post-date"><span data-i18n="post.createdAt">${t('post.createdAt', 'Created at:')}</span> ${formatDate(post.createdAt)}</p>
+          <h4 data-i18n="post.comments">${t('post.comments', 'Comments:')}</h4>
           <div class="comments">
             ${post.comments
               .map((comment) => {
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   <p class="comment-user">${comment.userId}</p>
                 </div>
                 <p class="comment-text">${comment.commentText}</p>
-                <p class="comment-date">Created at: ${formatDate(comment.createdAt)}</p>
+                <p class="comment-date"><span data-i18n="post.createdAt">${t('post.createdAt', 'Created at:')}</span> ${formatDate(comment.createdAt)}</p>
               </div>
             `;
               })

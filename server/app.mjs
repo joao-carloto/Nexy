@@ -380,23 +380,34 @@ app.post('/create_psyop_post', aiGenerationLimiter, requireAI, async (req, res) 
 app.post('/create_human_post', aiGenerationLimiter, requireAI, handleImageUpload, async (req, res) => {
   const { userId, postText, locale } = req.body;
   const originalImageFileName = req.file ? req.file.filename : null;
+  // Multer has already saved the upload to the quarantine folder. Whatever
+  // happens (refused text, failed AI call), it must not stay there:
+  // createHumanPost moves it out on success, and this removes any leftover
+  // before replying.
+  const discardUpload = () => {
+    if (req.file) fs.rmSync(req.file.path, { force: true });
+  };
   try {
     // Validate postText length
     if (!postText || postText.trim().length === 0) {
+      discardUpload();
       return res.status(400).json({ success: false, error: 'Post text is required' });
     }
     if (postText.length > 500) {
+      discardUpload();
       return res.status(400).json({ success: false, error: 'Post text exceeds maximum length of 500 characters' });
     }
     // Call the createHumanPost function, passing locale so text generation can be language-aware.
     const result = await createHumanPost(userId, postText, originalImageFileName, locale);
 
     // Send a success response back to the client
+    discardUpload();
     res.status(200).json({ success: true, postId: result.postId });
   } catch (error) {
     console.error('Error creating human post:', error.message);
 
     // Send an error response back to the client
+    discardUpload();
     res.status(500).json({ success: false, error: error.message });
   }
 });

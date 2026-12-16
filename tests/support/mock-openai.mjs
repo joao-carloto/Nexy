@@ -31,7 +31,9 @@ export async function startMockOpenAI() {
     const raw = Buffer.concat(chunks);
     const isJson = (req.headers['content-type'] || '').includes('application/json');
     const body = isJson && raw.length ? JSON.parse(raw.toString('utf8')) : null;
-    const entry = { method: req.method, path: req.url, headers: req.headers, body };
+    // Multipart requests (image edits) are kept as raw text, to check their fields.
+    const rawText = isJson ? null : raw.toString('latin1');
+    const entry = { method: req.method, path: req.url, headers: req.headers, body, rawText };
     requests.push(entry);
 
     const send = (status, payload) => {

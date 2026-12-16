@@ -358,15 +358,17 @@ npm run format:check
 ### Tests
 
 ```bash
+npm run test:unit  # unit tests (translation files), under a second
 npm run test:api   # API tests (node:test), about 10 s
 npx playwright install chromium   # once, to download the browser
 npm run test:e2e   # browser tests (Playwright)
-npm test           # both
+npm test           # all three
+npm run test:live  # optional: real OpenAI API, needs a key, about 3 US cents
 ```
 
 The tests start a real Nexy server on a temporary copy of the seed database and replace the OpenAI
-API with a local mock, so they need no API key, cost nothing and never touch your own data. They run
-on every push ([Tests workflow](.github/workflows/tests.yml)). See [TESTING.md](TESTING.md) for the
+API with a local mock, so they need no API key, cost nothing and never touch your own data (except
+`test:live`). They run on every push and before every Store build ([Tests workflow](.github/workflows/tests.yml)). See [TESTING.md](TESTING.md) for the
 strategy, what is covered and what isn't.
 
 ### Page to API Route Map

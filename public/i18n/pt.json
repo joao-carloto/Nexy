@@ -87,7 +87,10 @@
   },
   "managePosts": {
     "pageTitle": "Gerir Posts",
-    "heading": "Gerir Posts"
+    "heading": "Gerir Posts",
+    "delete": "Apagar",
+    "confirmDelete": "Tens a certeza de que queres apagar este post? Esta ação não pode ser desfeita.",
+    "deleteFailed": "Não foi possível apagar o post. Tenta novamente."
   },
   "newBotPost": {
     "pageTitle": "Novo Post de Bot",
@@ -115,7 +118,9 @@
     "commentToneLabel": "Tom do Comentário:",
     "commentTonePositive": "Positivo",
     "commentToneNeutral": "Neutro",
-    "commentToneNegative": "Negativo"
+    "commentToneNegative": "Negativo",
+    "createdAt": "Criado em:",
+    "comments": "Comentários:"
   },
   "psyop": {
     "pageTitle": "Nova PsyOp",

@@ -87,7 +87,10 @@
   },
   "managePosts": {
     "pageTitle": "Manage Posts",
-    "heading": "Manage Posts"
+    "heading": "Manage Posts",
+    "delete": "Delete",
+    "confirmDelete": "Are you sure you want to delete this post? This action cannot be undone.",
+    "deleteFailed": "Failed to delete post. Please try again."
   },
   "newBotPost": {
     "pageTitle": "New Bot Post",
@@ -115,7 +118,9 @@
     "commentToneLabel": "Comment Tone:",
     "commentTonePositive": "Positive",
     "commentToneNeutral": "Neutral",
-    "commentToneNegative": "Negative"
+    "commentToneNegative": "Negative",
+    "createdAt": "Created at:",
+    "comments": "Comments:"
   },
   "psyop": {
     "pageTitle": "New PsyOp",

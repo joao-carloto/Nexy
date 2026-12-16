@@ -1,3 +1,7 @@
+function t(key, fallback) {
+  return window.NexyI18n ? window.NexyI18n.t(key, fallback) : fallback;
+}
+
 async function loadPostsWithDeleteButtons() {
   try {
     // Admin dashboard fetches a large list to render all removable post thumbnails.
@@ -22,7 +26,7 @@ async function loadPostsWithDeleteButtons() {
               class="thumbnail-image"
               onerror="this.remove()"
             >
-            <button class="delete-post-button" onclick="deletePost('${post.id}')">Delete</button>
+            <button class="delete-post-button" onclick="deletePost('${post.id}')" data-i18n="managePosts.delete">${t('managePosts.delete', 'Delete')}</button>
           `;
         postsContainer.appendChild(postElement);
       }
@@ -33,7 +37,9 @@ async function loadPostsWithDeleteButtons() {
 }
 
 async function deletePost(postId) {
-  if (!confirm('Are you sure you want to delete this post? This action cannot be undone.')) {
+  if (
+    !confirm(t('managePosts.confirmDelete', 'Are you sure you want to delete this post? This action cannot be undone.'))
+  ) {
     return;
   }
 
@@ -51,7 +57,7 @@ async function deletePost(postId) {
     }
   } catch (error) {
     console.error('Error deleting post:', error);
-    alert('Failed to delete post. Please try again.');
+    alert(t('managePosts.deleteFailed', 'Failed to delete post. Please try again.'));
   }
 }
 

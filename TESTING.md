@@ -19,7 +19,7 @@ classroom:
 
 ## How the tests run
 
-Both suites start the **real server** (`server/app.mjs`) as a separate process, so they test the
+The API and browser suites start the **real server** (`server/app.mjs`) as a separate process, so they test the
 same code that ships, without changing it for testability:
 
 - **Isolated data.** Each run gets a temporary copy of the seed database, through `NEXY_USER_DATA`
@@ -39,18 +39,27 @@ Playwright.
 
 ## Suites
 
+### Unit tests: `npm run test:unit`
+
+Checks that need no server, in under a second.
+
+| File                                      | Covers                                                                                                                                                                                                                             |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [i18n.test.mjs](tests/unit/i18n.test.mjs) | `en.json` and `pt.json` have exactly the same keys and no empty values; every key the pages use (`data-i18n` attributes and `t('…')` calls in `public/html` and `public/js`) exists, so no label falls back to its English default |
+
 ### API tests: `npm run test:api`
 
 `node:test` (built into Node, no extra dependency) and `fetch`. Each file starts its own server, so
 files run in parallel without sharing state. About 10 seconds.
 
-| File                                                               | Covers                                                                                                                                                                                                                                      |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [feed.test.mjs](tests/api/feed.test.mjs)                           | Feed order and limit, search, single post with comments, 404s, random user and bot list never exposing the placeholder account, AI status                                                                                                   |
-| [comments.test.mjs](tests/api/comments.test.mjs)                   | Saving a comment, HTML escaping (XSS), unknown post                                                                                                                                                                                         |
-| [admin.test.mjs](tests/api/admin.test.mjs)                         | Login, cookie flags, tampered and expired session tokens (an expired token is signed correctly, to test expiry alone), protected pages, deleting posts and bots (content is reassigned, not orphaned)                                       |
-| [ai-not-configured.test.mjs](tests/api/ai-not-configured.test.mjs) | Every AI route answers `503 ai_not_configured` with no key, and writes nothing first                                                                                                                                                        |
-| [ai-generation.test.mjs](tests/api/ai-generation.test.mjs)         | Generating a bot post with image and comments, models and cost settings, prompt contents (topic, European Portuguese), bot replies that keep the same opponent and remember the thread, escaping of model output, failure of the OpenAI API |
+| File                                                               | Covers                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [feed.test.mjs](tests/api/feed.test.mjs)                           | Feed order and limit, search, single post with comments, 404s, random user and bot list never exposing the placeholder account, AI status                                                                                                                                                                     |
+| [comments.test.mjs](tests/api/comments.test.mjs)                   | Saving a comment, HTML escaping (XSS), unknown post                                                                                                                                                                                                                                                           |
+| [admin.test.mjs](tests/api/admin.test.mjs)                         | Login, cookie flags, tampered and expired session tokens (an expired token is signed correctly, to test expiry alone), protected pages, deleting posts and bots (content is reassigned, not orphaned)                                                                                                         |
+| [ai-not-configured.test.mjs](tests/api/ai-not-configured.test.mjs) | Every AI route answers `503 ai_not_configured` with no key, and writes nothing first                                                                                                                                                                                                                          |
+| [ai-generation.test.mjs](tests/api/ai-generation.test.mjs)         | Generating a bot post with image and comments, models and cost settings, prompt contents (topic, European Portuguese), bot replies that keep the same opponent and remember the thread, escaping of model output, failure of the OpenAI API                                                                   |
+| [human-post.test.mjs](tests/api/human-post.test.mjs)               | A student post with an uploaded photo: the image-edit model and settings, the photo sent to the model, AI-provenance metadata on the image and thumbnail, escaping of the rewritten text, rejected files (wrong type, disguised type, over 8 MB), and the uploaded file never left behind when the post fails |
 
 ### Browser tests: `npm run test:e2e`
 
@@ -58,13 +67,36 @@ Playwright with Chromium, against one server shared by all tests (run one at a t
 seconds. Traces and screenshots are kept for failed tests; in CI the HTML report is uploaded as an
 artifact.
 
-| File                                             | Covers                                                                        |
-| ------------------------------------------------ | ----------------------------------------------------------------------------- |
-| [feed.spec.mjs](tests/e2e/feed.spec.mjs)         | Feed shows the posts, opening a post, unknown post link                       |
-| [comments.spec.mjs](tests/e2e/comments.spec.mjs) | A student comment gets a bot reply naming the student; the bot comment button |
-| [bot-post.spec.mjs](tests/e2e/bot-post.spec.mjs) | A teacher generates a fake-news post and lands on it; it tops the feed        |
-| [admin.spec.mjs](tests/e2e/admin.spec.mjs)       | Post management needs the password; deleting a post through the page          |
-| [language.spec.mjs](tests/e2e/language.spec.mjs) | Switching to Portuguese and keeping it after a reload                         |
+| File                                             | Covers                                                                                          |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| [feed.spec.mjs](tests/e2e/feed.spec.mjs)         | Feed shows the posts, opening a post, unknown post link                                         |
+| [comments.spec.mjs](tests/e2e/comments.spec.mjs) | A student comment gets a bot reply naming the student; the bot comment button                   |
+| [bot-post.spec.mjs](tests/e2e/bot-post.spec.mjs) | A teacher generates a fake-news post and lands on it; it tops the feed                          |
+| [admin.spec.mjs](tests/e2e/admin.spec.mjs)       | Post management needs the password; deleting a post through the page                            |
+| [language.spec.mjs](tests/e2e/language.spec.mjs) | Switching to Portuguese and keeping it after a reload; the feed and post pages fully translated |
+
+### Live tests with the real OpenAI API: `npm run test:live`
+
+The other suites check what Nexy **sends** to the model; this one checks what a real model **sends
+back**, with the models and settings Nexy ships with. It needs `OPENAI_API_KEY` (from the
+environment or the repo's `.env`) and is skipped without it. It is not part of `npm test` or CI:
+it costs about 3 US cents a run (mostly the images) and takes about a minute, so it's run by hand
+after changing prompts or models.
+
+[openai.test.mjs](tests/live/openai.test.mjs) generates an English post, a Portuguese post, a bot
+reply to a student, a "Black" PsyOp and a new bot, and checks that the model didn't refuse, that the
+text is in the right language, without flag emojis or long dashes, that a reply addresses the
+student, that the bot's username is valid, and that every image is marked as AI-generated (C2PA or
+IPTC). The generated texts are printed, for a quick read.
+
+The language check counts very common words, so it's deliberately loose for short texts: a punchy
+one-line comment may contain none of them.
+
+## Before a Store build
+
+The Store build workflow ([build-windows.yml](.github/workflows/build-windows.yml)) runs lint and
+the unit, API and browser tests on Windows before packaging, so a package that fails them is never
+built.
 
 ## Bugs found by the tests
 
@@ -77,6 +109,20 @@ Each one stays covered by a regression test.
   Portuguese. The buttons now carry `data-i18n`, so the translation module updates them like the
   rest of the page.
 
+- **Stored XSS through a student's post** (fixed;
+  [human-post.test.mjs](tests/api/human-post.test.mjs)). `server/post_creator.js` escaped the
+  student's text _before_ sending it to the model, then saved the model's rewrite as is. The model
+  can decode or rewrite the escaped HTML, so a `<img onerror=…>` could come back live and run in
+  every browser that opened the post. Now the model gets the plain text and its output is escaped
+  before saving, the same order as for bot posts.
+- **Uploaded photos left on disk** (fixed; [human-post.test.mjs](tests/api/human-post.test.mjs)).
+  When a student post was refused (empty or too long text) or OpenAI failed, the uploaded photo
+  stayed in the quarantine folder (`tmp_uploads`) for good. `server/app.mjs` now deletes it before
+  every answer.
+- **Labels with no translation** (fixed; [i18n.test.mjs](tests/unit/i18n.test.mjs)). "Created at:",
+  "Comments:" on the post page and the Delete button, confirmation and error on the post
+  management page were hard-coded in English.
+
 A bug that can't be fixed straight away can be kept as a test marked `test.fail()`: it passes while
 the bug exists and fails once it's fixed, as a reminder to remove the marker.
 
@@ -84,17 +130,16 @@ the bug exists and fails once it's fixed, as a reminder to remove the marker.
 
 - **The Electron shell** (setup wizard, Settings, menus, classroom mode's LAN binding). Playwright
   can drive Electron, but these flows need a packaged-app setup; for now they're tested by hand.
-- **Real model output quality.** Whether the generated posts are good teaching material can't be
-  asserted automatically; it's reviewed by hand (see `content-review.md`). The tests check what is
-  sent to the model, not what a real model writes back.
-- **Human posts with an uploaded image** and **bot creation** with AI: they need multipart uploads
-  and image editing; next on the list.
+- **Real model output quality.** The live tests check the basics (no refusal, right language,
+  marked images), but whether the generated posts are good teaching material is reviewed by hand
+  (see `content-review.md`).
 - **Rate limits**: the windows are 15 minutes; testing them needs a configurable window.
 - **The website** (`docs/`): links, the "Spot the fake" challenge and accessibility checks are a
   good next step for Playwright.
 
 ## Writing a new test
 
+- Unit: a plain `node:test` file in `tests/unit`, for checks that don't need a server.
 - API: copy the `before`/`after` pattern from an existing file; use `startNexy()` for a server with
   no AI or `startNexy({ openaiBaseURL: mock.url })` with `startMockOpenAI()` for AI routes.
   `mock.setTextReply(fn)` controls what the "model" answers; `mock.requests` shows what was asked.

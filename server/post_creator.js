@@ -232,12 +232,12 @@ async function createHumanPost(userId, postText, originalImageFileName, locale =
     // Normalize locale to a supported value
     const normalizedLocale = locale && String(locale).toLowerCase() === 'pt' ? 'pt' : 'en';
 
-    // Escape user input to prevent XSS injection
-    const escapedPostText = encode(postText);
-
     // Human posts are intentionally transformed into a "replying/disagreeing" style.
     // Pass locale so text generation can produce language-aware output.
-    let editedPostText = await editText(escapedPostText, normalizedLocale);
+    // The model's output is what gets stored and rendered raw into the DOM, so
+    // that is what must be HTML-encoded: a student can ask the model to write
+    // HTML. (Encoding the student's text before the prompt didn't stop that.)
+    let editedPostText = encode(await editText(postText, normalizedLocale));
 
     let originalImagePath = null;
     let mockingImageText = null;

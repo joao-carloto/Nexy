@@ -56,7 +56,9 @@ function removeStaleTestFolders() {
   }
 }
 
-export async function startNexy({ openaiBaseURL = null, port = null } = {}) {
+// openaiApiKey: a real key, for the live suite (tests/live) only. The server
+// then talks to the real OpenAI API, and each test costs real money.
+export async function startNexy({ openaiBaseURL = null, openaiApiKey = null, port = null } = {}) {
   removeStaleTestFolders();
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), TEMP_PREFIX));
   const dataDir = path.join(userData, 'data');
@@ -76,6 +78,10 @@ export async function startNexy({ openaiBaseURL = null, port = null } = {}) {
   };
   delete env.OPENAI_ORG_ID;
   delete env.OPENAI_PROJECT_ID;
+  if (openaiApiKey) {
+    env.OPENAI_API_KEY = openaiApiKey;
+    delete env.OPENAI_BASE_URL;
+  }
 
   const child = spawn(process.execPath, [path.join(REPO_ROOT, 'server', 'app.mjs')], {
     cwd: userData,
