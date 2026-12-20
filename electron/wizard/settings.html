@@ -156,6 +156,26 @@
         color: var(--muted);
         font-size: 13px;
       }
+      .pack-list {
+        margin-top: 10px;
+      }
+      .pack-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-top: 1px solid var(--border);
+        font-size: 14px;
+      }
+      .pack-row:first-child {
+        border-top: none;
+      }
+      .pack-row .count {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+      }
       .visually-hidden {
         position: absolute;
         width: 1px;
@@ -235,6 +255,16 @@
         <legend class="visually-hidden" data-i18n="contentTitle">Post languages</legend>
       </fieldset>
       <div id="contentStatus" class="status-msg"></div>
+    </section>
+
+    <section>
+      <h2 data-i18n="packsTitle">Sample content</h2>
+      <p class="helper" data-i18n="packsIntro">
+        Ready-made posts, comments and bots that come with Nexy. Removing them never touches what
+        your class created, and you can add them back at any time.
+      </p>
+      <div id="packList" class="pack-list"></div>
+      <div id="packStatus" class="status-msg"></div>
     </section>
 
     <section>

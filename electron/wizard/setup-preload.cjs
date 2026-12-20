@@ -9,7 +9,7 @@ contextBridge.exposeInMainWorld('nexySetup', {
   getConfig: () => ipcRenderer.invoke('nexy:get-config'),
   saveConfig: (patch) => ipcRenderer.invoke('nexy:save-config', patch),
   validateApiKey: (apiKey) => ipcRenderer.invoke('nexy:validate-api-key', apiKey),
-  getAvailableLocales: () => ipcRenderer.invoke('nexy:get-available-locales'),
+  getBundledPacks: () => ipcRenderer.invoke('nexy:get-bundled-packs'),
   getUiLocale: () => ipcRenderer.invoke('nexy:get-ui-locale'),
   openExternal: (url) => ipcRenderer.send('nexy:open-external', url),
   completeSetup: (patch) => ipcRenderer.invoke('nexy:complete-setup', patch),

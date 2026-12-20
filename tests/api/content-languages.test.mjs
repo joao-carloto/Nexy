@@ -63,7 +63,7 @@ test('the update at startup gave every post a new language code and kept a copy 
   const codes = (await queryDb('SELECT DISTINCT languageCode AS code FROM posts ORDER BY code')).map((r) => r.code);
   assert.deepEqual(codes, ['en', 'pt-PT']);
   const [{ user_version: version }] = await queryDb('PRAGMA user_version');
-  assert.equal(version, 1);
+  assert.equal(version, 2);
 
   // The copy is the database as it was: old codes, version 0, same posts.
   const backup = path.join(nexy.dataDir, 'nexyDB.sqlite.bak-v0');

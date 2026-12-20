@@ -733,13 +733,27 @@ app.delete('/posts/:postId', (req, res) => {
       const thumbnailPath = path.join(postThumbnailsDir, thumbnailFileName);
       fs.unlink(imagePath, () => {});
       fs.unlink(thumbnailPath, () => {});
-      db.run('DELETE FROM posts WHERE id = ?', [ids.id], (delErr) => {
-        if (delErr) {
-          console.error('Error deleting post:', delErr.message);
-          return res.status(500).json({ error: 'Failed to delete post' });
+      // A sample post (one with a packId) is remembered as deleted, so the
+      // desktop app's top-up of sample content never brings it back (see
+      // importPack in server/packs.mjs).
+      db.run(
+        `INSERT OR IGNORE INTO removed_pack_posts (packId, postId, removedAt)
+         SELECT packId, id, ? FROM posts WHERE id = ? AND packId IS NOT NULL`,
+        [new Date().toISOString(), ids.id],
+        (markErr) => {
+          if (markErr) {
+            console.error('Error remembering deleted sample post:', markErr.message);
+            return res.status(500).json({ error: 'Failed to delete post' });
+          }
+          db.run('DELETE FROM posts WHERE id = ?', [ids.id], (delErr) => {
+            if (delErr) {
+              console.error('Error deleting post:', delErr.message);
+              return res.status(500).json({ error: 'Failed to delete post' });
+            }
+            res.status(200).json({ message: 'Post deleted successfully' });
+          });
         }
-        res.status(200).json({ message: 'Post deleted successfully' });
-      });
+      );
     });
   });
 });

@@ -1,18 +1,20 @@
 // First-run wizard. Screens: language -> welcome (choose a path) -> admin
 // password -> [optional] paste key -> done. Runs in its own BrowserWindow,
 // BEFORE the Express server starts (see main.cjs) -- language and key choices
-// here affect which seed gets copied and what env vars the server boots with.
+// here affect which sample content packs are installed and what env vars the
+// server boots with.
 //
 // setStatus/clearStatus/keyErrorMessage/normalizeUiLocale/applyI18n/
 // onLocaleSwitch come from shared.js.
 //
 // Two separate languages live here. uiLocale is only the language these
 // screens (and, afterwards, Nexy itself) are shown in: the EN | PT switch in
-// the corner changes it at any time. seedLocale picks which ready-made world
-// gets installed, and must name a seed bundle that actually ships: asking
-// seed.cjs for a missing one makes it skip seeding, and Nexy would start
-// empty. Only the language screen, shown when more than one world ships, sets
-// both at once.
+// the corner changes it at any time. mainLocale picks the sample posts the
+// class mainly sees (the content pack in that language), and must name a
+// language a pack actually ships in. Only the language screen, shown when
+// packs ship in more than one language, sets both at once. The other packs
+// are offered as "Also add" checkboxes on the welcome screen, English ticked
+// by default, and the chosen packs are saved as installPacks for seed.cjs.
 
 const screens = {
   language: document.getElementById('screen-language'),
@@ -23,11 +25,15 @@ const screens = {
   doneKey: document.getElementById('screen-done-key'),
 };
 
-// Populated once getConfig()/getAvailableLocales() resolve; mutated as the
+// Populated once getConfig()/getBundledPacks() resolve; mutated as the
 // teacher moves through the wizard, then written out in one go by finish().
 const state = {
   uiLocale: 'en',
-  seedLocale: 'en',
+  mainLocale: 'en',
+  // From getBundledPacks(): [{ packId, language, uiLocale, title, posts }].
+  packs: [],
+  // packIds of the "Also add" checkboxes that are ticked.
+  extraPacks: new Set(),
   adminPassword: '',
   openaiApiKey: null,
 };
@@ -87,6 +93,10 @@ const STRINGS = {
     getKeyLink: 'Get a key from OpenAI \u2192',
     openNexy: 'Open Nexy',
     openLimits: 'Open that page for me',
+    extraPacksLabel: 'Also add:',
+    extraPacksHint: 'You can add or remove sample posts later in Teacher > Settings.',
+    postCountOne: '1 post',
+    postCountMany: '{n} posts',
   },
   pt: {
     windowTitle: 'Bem-vindo à Nexy',
@@ -134,6 +144,10 @@ const STRINGS = {
     getKeyLink: 'Obter uma chave na OpenAI \u2192',
     openNexy: 'Abrir a Nexy',
     openLimits: 'Abrir essa página',
+    extraPacksLabel: 'Adicionar também:',
+    extraPacksHint: 'Podes adicionar ou remover posts de exemplo mais tarde em Professor > Definições.',
+    postCountOne: '1 post',
+    postCountMany: '{n} posts',
   },
 };
 
@@ -147,6 +161,7 @@ function applyStrings() {
   togglePasswordVisibility.textContent = adminPasswordInput.type === 'password' ? t().show : t().hide;
   toggleKeyVisibility.textContent = apiKeyInput.type === 'password' ? t().show : t().hide;
   copyPasswordBtn.textContent = t().copy;
+  renderExtraPacks();
   // A status message already on screen stays in the language it was written in
   // until the next action replaces it; clearing it would hide an error.
 }
@@ -156,10 +171,51 @@ onLocaleSwitch((locale) => {
   applyStrings();
 });
 
+// Packs in the main language are always installed; every other pack gets an
+// "Also add" checkbox on the welcome screen, ticked for English by default.
+function mainPacks() {
+  return state.packs.filter((p) => p.uiLocale === state.mainLocale);
+}
+
+function otherPacks() {
+  return state.packs.filter((p) => p.uiLocale !== state.mainLocale);
+}
+
+function setMainLocale(locale) {
+  state.mainLocale = locale;
+  state.extraPacks = new Set(
+    otherPacks()
+      .filter((p) => p.language === 'en')
+      .map((p) => p.packId)
+  );
+}
+
+function renderExtraPacks() {
+  const box = document.getElementById('extraPacks');
+  const list = document.getElementById('extraPacksList');
+  const others = otherPacks();
+  box.hidden = others.length === 0;
+  list.replaceChildren();
+  for (const pack of others) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = state.extraPacks.has(pack.packId);
+    input.addEventListener('change', () => {
+      if (input.checked) state.extraPacks.add(pack.packId);
+      else state.extraPacks.delete(pack.packId);
+    });
+    const count = pack.posts === 1 ? t().postCountOne : t().postCountMany.replace('{n}', String(pack.posts));
+    const name = pack.title[state.uiLocale] || pack.title.en || pack.packId;
+    label.append(input, ` ${name} (${count})`);
+    list.appendChild(label);
+  }
+}
+
 // --- Screen 1: language ---
 document.querySelectorAll('.lang-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    state.seedLocale = btn.dataset.locale;
+    setMainLocale(normalizeUiLocale(btn.dataset.locale));
     state.uiLocale = normalizeUiLocale(btn.dataset.locale);
     applyStrings();
     showScreen('welcome');
@@ -287,8 +343,15 @@ let finished = false;
 async function finish(extra) {
   if (finished) return;
   finished = true;
+  const installPacks = [
+    ...mainPacks().map((p) => p.packId),
+    ...otherPacks()
+      .filter((p) => state.extraPacks.has(p.packId))
+      .map((p) => p.packId),
+  ];
   await window.nexySetup.completeSetup({
-    locale: state.seedLocale,
+    locale: state.mainLocale,
+    installPacks,
     uiLocale: state.uiLocale,
     adminPassword: state.adminPassword,
     setupCompleted: true,
@@ -309,14 +372,19 @@ async function init() {
   // unfinished run of this wizard); the corner switch changes it.
   state.uiLocale = normalizeUiLocale(await window.nexySetup.getUiLocale());
 
-  const available = await window.nexySetup.getAvailableLocales();
-  if (available.length === 1) {
-    // Only one world ships -- install it whatever language the screens are
-    // shown in, and skip asking a question whose answer wouldn't change it.
-    state.seedLocale = available[0];
+  state.packs = await window.nexySetup.getBundledPacks();
+  const available = [...new Set(state.packs.map((p) => p.uiLocale))];
+  if (available.length <= 1) {
+    // Sample posts in one language only (or none, in a development build):
+    // install them whatever language the screens are shown in, and skip
+    // asking a question whose answer wouldn't change anything.
+    setMainLocale(available[0] || state.uiLocale);
     applyStrings();
     showScreen('welcome');
   } else {
+    // Preselect the screens' language so the checkboxes make sense even if
+    // the language screen is somehow bypassed.
+    setMainLocale(state.uiLocale);
     showScreen('language');
   }
 }

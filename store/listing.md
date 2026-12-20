@@ -9,9 +9,10 @@ of the same name under **Store listings** for the matching language.
 
 Before pasting, check that the facts still hold for the version being submitted:
 
-- The built-in demo world (`resources/seed/en`) is **mostly English**, with a few Portuguese posts
-  (9 of 62 in 0.0.7). The descriptions quote "around sixty posts": update that and the last
-  paragraph of both descriptions if the demo world changes a lot, or if a Portuguese seed ships.
+- The built-in sample posts ship as content packs (`resources/packs/`, one per language): since
+  the release after 0.0.10, `en-core` (53 posts) and `pt-PT-core` (9 posts); a Portuguese install adds both by
+  default. The descriptions quote "around sixty posts": update that and the last paragraph of both
+  descriptions if the sample content changes a lot, or once the Portuguese pack has its own world.
 - AI-generated content can be English or Portuguese, but the language is not always the interface
   language: new bot posts and rewritten student posts use the interface language at creation time;
   bot comments and replies use the language stored on the post; campaign (PsyOp) posts follow the

@@ -1,6 +1,6 @@
 # Multi-language design: content languages, language packs, translation
 
-Status: Phase 1 built on 2026-12-20, not released yet. Phases 2, 2b and 3 are still proposals. Where Phase 1 differs from the original plan, the sections below describe what was built.
+Status: Phases 1 and 2 built on 2026-12-20, not released yet; the pt-PT sample content still has to be written. Phases 2b and 3 are still proposals. Where the built phases differ from the original plan, the sections below describe what was built.
 
 ## Goals
 
@@ -12,7 +12,7 @@ Status: Phase 1 built on 2026-12-20, not released yet. Phases 2, 2b and 3 are st
 
 Out of scope for now: content for languages other than EN and pt-PT, Brazilian Portuguese, right-to-left languages.
 
-## Current state (as of 0.0.10)
+## Starting point (0.0.10, before Phase 1)
 
 - `posts.languageCode` (`'EN'` / `'PT'`) is saved on every post. Only the AI reads it, to write comments and replies in the post's language (`server/app.mjs`, `/human_comment` and `/generate-comment`). `GET /posts` shows all posts whatever their language.
 - New bot and human posts are generated in the UI language of whoever creates them (`locale` sent from `public/js/new_bot_post.js` and `new_human_post.js`). PsyOp posts guess the language from the objective and target text (`looksLikePortuguese` in `server/post_creator.js`).
@@ -71,56 +71,47 @@ Use lowercase BCP 47 codes with a region where it matters: `en`, `pt-PT`. This k
 
 ### 6. Language packs
 
-A pack is content to import, not a database to copy:
+Built in Phase 2. A pack is content to import, not a database to copy. Each one is a folder under `resources/packs/<packId>/`, shipped with the app (`extraResources`):
 
 ```
-pack-<language>-<name>/            e.g. pack-pt-PT-core
-  manifest.json
-  users.json
-  posts.json
-  comments.json
-  uploads/
-    post_images/…  profile_pictures/…  thumbnails/…
+pt-PT-core/
+  manifest.json   { formatVersion: 1, packId, language, version, title: { en, pt }, builtAt, counts }
+  users.json      bots that wrote or commented on the pack's posts
+  posts.json      every post in the pack's language
+  comments.json   their comments, oldest first
+  uploads/        post_images/…  profile_pictures/…  thumbnails/…  (same layout as the data folder)
 ```
 
-`manifest.json`:
+Bots are heavily shared across languages: most comment on both English and Portuguese posts. So a bot goes into every pack whose posts it wrote or commented on, and packs don't own bots.
 
-```json
-{
-  "packId": "pt-PT-core",
-  "language": "pt-PT",
-  "version": 1,
-  "minAppVersion": "0.1.0",
-  "title": { "en": "Portuguese sample posts", "pt": "Publicações de exemplo em português" },
-  "files": 120,
-  "sizeBytes": 7300000
-}
-```
+**Building:** `npm run build:packs` (`scripts/build-packs.mjs`, after `check:seed`) builds every pack listed in `packs/packs.json` (tracked: `packId`, `language`, `version`, `title`, and `includeUnusedUsers` to put bots with no posts or comments in that pack). The authoring database `server/data/nexyDB.sqlite` stays the single source for every language. Images are recompressed and marked as AI-generated as before. The build fails if any post is in a language with no pack, so nothing silently goes missing.
 
-**Import** (new `server/packs.mjs`, called from Electron at startup and from the teacher's menu):
+**Import** (`importPack` in `server/packs.mjs`):
 
-1. Validate the manifest (language known, `minAppVersion` met, file list complete).
-2. Copy images; a file that already exists is skipped, as `copyDirRecursive` does now.
-3. In one transaction: `INSERT OR IGNORE` users and posts by their fixed IDs, setting `packId`. Insert comments without their ID so SQLite assigns new ones, and only for posts inserted in this run. Re-importing the same pack therefore adds nothing twice, and comment IDs never collide.
-4. Record the pack in an `installed_packs` table (`packId`, `language`, `version`, `installedAt`).
+1. Check the manifest (`formatVersion`, a known language).
+2. Copy the images the data folder doesn't have yet (never overwriting).
+3. In one transaction: `INSERT OR IGNORE` bots and posts by their fixed IDs, posts marked with `packId`. Comments get new IDs from SQLite, and only for posts inserted in this run. Importing twice adds nothing, and comment IDs never collide with the class's.
+4. Record the pack in `installed_packs`.
 
-**Remove a pack:** delete its posts (with their comments and images), then delete its users that have no posts left. Content the class created is never touched, because it has no `packId`.
+**Sample posts the teacher deleted** are remembered in `removed_pack_posts` (filled by `DELETE /posts/:id` for posts with a `packId`). This replaced the planned per-version bookkeeping: there is nothing to track per post when authoring.
 
-**Updating a pack** (newer `version`): import again; only new posts are added. Changing or deleting posts that already shipped is not supported. That keeps the process predictable and matches what `seed.cjs` promises today ("nothing is silently overwritten").
+**Top-up at every launch** (`electron/seed.cjs`): every installed pack is imported again, adding only posts that are missing and weren't deleted, and only the bots those new posts need, so a deleted bot doesn't come back by itself. A newer app version therefore brings its new sample posts. Edits to posts already shipped are not applied to installs. `version` is informational: shown and recorded, not compared.
 
-**Building packs:** replace `scripts/build-seed.mjs` with `scripts/build-pack.mjs --language pt-PT`. It keeps the authoring database `server/data/nexyDB.sqlite` as the single source for every language, and filters by `languageCode` plus the users those posts reference. Image recompression and AI-provenance marking stay exactly as now. A bot that posts in two languages ends up in both packs; `INSERT OR IGNORE` handles that.
+**Remove a pack** (`removePack`): delete its posts with all their comments (students' comments on them included) and images, then its bots that nothing uses any more: no post, no comment, and not listed by another installed pack. Content the class created has no `packId` and is never touched.
 
-**First run:** the wizard asks for the class's main language and whether to add the English sample posts too (ticked by default for non-English choices). Seeding becomes: create an empty database with the schema, then import the chosen packs. `seed.cjs`'s `.partial` rename safety is kept: import into `nexyDB.sqlite.partial`, then rename it.
+**First run:** the wizard's language screen picks the main sample posts; the welcome screen offers every other pack as an "Also add" checkbox, ticked by default for English. The choice is saved as `config.installPacks`. Seeding builds a schema-only `nexyDB.sqlite.partial`, imports the chosen packs, sets the visible languages to theirs (main first), then renames it into place.
 
-**Teacher menu:** Teacher > Sample content… lists installed and available packs, with Add and Remove. Removing asks for confirmation and says how many posts will go.
+**Installs from before packs** (the old single demo world): after migration 2, `adoptExistingContent` matches their sample posts to the packs by ID, records those packs as installed, and counts sample posts no longer there as deleted by the teacher. It runs once.
+
+**Teacher > Settings > Sample content** (a section of the Settings window rather than a separate menu item): one row per bundled pack, with how many of its posts are in Nexy and Add or Remove. Adding brings back posts deleted before and makes the pack's language visible. Removing asks first and says how many posts go, and that students' comments on them go too.
 
 ### 7. Distributing packs
 
 | Stage | How |
 |---|---|
-| Now (EN, pt-PT) | Ship both packs inside the Store package (about 25–30 MB). No download code. |
+| Now (EN, pt-PT), built | Both packs ship inside the Store package (about 19 MB together; shared bots' pictures are in both). No download code. |
 | 3+ languages | `docs/packs/index.json` on the GitHub Pages site lists each pack: `packId`, language, version, size, sha256, URL of a zip on GitHub Releases. The app downloads and checks the sha256, then imports. |
-| Always | Teacher > Sample content > Import from file…, for school networks that block downloads. |
+| Later | Settings > Sample content > Import from file…, for school networks that block downloads. |
 
 Downloads are content only, never code, which Store policy allows. UI translations stay bundled in the app because they are tiny. A new UI language is shipped as an app update.
 
@@ -152,16 +143,18 @@ INSERT INTO settings (key, value) VALUES ('contentLanguages', /* languages prese
 PRAGMA user_version = 1;
 ```
 
-**Migration 2 (Phase 2, planned)**
+**Migration 2 (Phase 2, built)**
 
 ```sql
 ALTER TABLE posts ADD COLUMN packId TEXT;
-ALTER TABLE users ADD COLUMN packId TEXT;
+CREATE INDEX idx_posts_packId ON posts(packId);
 CREATE TABLE installed_packs (packId TEXT PRIMARY KEY, language TEXT NOT NULL,
                               version INTEGER NOT NULL, installedAt TEXT NOT NULL);
+CREATE TABLE removed_pack_posts (packId TEXT NOT NULL, postId TEXT NOT NULL,
+                                 removedAt TEXT NOT NULL, PRIMARY KEY (packId, postId));
 ```
 
-Then, from code: give the posts and users whose IDs appear in the bundled seed the right `packId` (`en-core` or `pt-PT-core` by language), and record those packs in `installed_packs`. Existing installs then behave exactly like fresh ones.
+No `users.packId`: bots belong to several packs, so which bots a pack has is read from its `users.json`. The desktop app then matches existing sample posts to packs (`adoptExistingContent`, see section 6). It runs the schema update itself before the server starts, so that step has the new tables.
 
 **Migration 3 (Phase 2b, planned)**
 
@@ -178,7 +171,7 @@ Each `ALTER TABLE ADD COLUMN` is cheap, and every new column is nullable, so no 
 | Phase | Contents |
 |---|---|
 | 1 (built) | Migration step and migration 1; language table; content-language setting, endpoint and checkboxes; feed and random-user filtering; language badge and filter in Manage Posts; generation-language rule; drop `countryCode: 'US'` |
-| 2 | Migration 2; pack format, `build-pack.mjs`, importer and remover, first-run seeding through packs, wizard choice, Teacher > Sample content, `en-core` and `pt-PT-core` bundled; review the 9 PT posts for pt-PT; write the pt-PT content |
+| 2 (built, except content) | Migration 2; pack format, `build-packs.mjs`, importer and remover, first-run seeding through packs, wizard choice, Settings > Sample content, `en-core` and `pt-PT-core` bundled; review the 9 PT posts for pt-PT; write the pt-PT content |
 | 2b | Migration 3; translate button |
 | 3 | Online pack index and download, once there are 3+ languages |
 
@@ -186,13 +179,11 @@ Phase 1 is useful on its own, and later phases build on it without rework.
 
 ## Tests to add
 
-Phase 1's tests are in `tests/unit/languages.test.mjs`, `tests/api/content-languages.test.mjs` and `tests/e2e/admin.spec.mjs` (see TESTING.md). Still to add:
+Phase 1's tests are in `tests/unit/languages.test.mjs`, `tests/api/content-languages.test.mjs` and `tests/e2e/admin.spec.mjs`; Phase 2's in `tests/unit/packs.test.mjs` and `tests/api/admin.test.mjs` (see TESTING.md). Still to add:
 
-- Importing a pack twice adds nothing the second time; comment IDs never collide with class-made comments; removing a pack leaves class content untouched.
 - Translate: 503 without a key, button hidden without a key, the second request comes from the saved copy.
 
 ## Open questions
 
 - Should students also be able to pick, for themselves, from the languages the teacher enabled? Suggested: no for now, since one feed for the whole class keeps classroom discussion simple.
-- When a pack is removed, should a pack bot's class-made posts (a student used it to post) keep the bot? Suggested: yes; only delete pack users that have no posts left.
 - Website (`docs/`): describe content languages and sample packs once Phase 2 ships.

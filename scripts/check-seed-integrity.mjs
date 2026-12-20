@@ -1,5 +1,5 @@
 // Fails fast if any post or user in the seed database references an image
-// file that doesn't exist on disk. Run automatically before build-seed.mjs
+// file that doesn't exist on disk. Run automatically before build-packs.mjs
 // packages the DB into the shipped installer -- catches drift like a manually
 // deleted image file whose DB row never got cleaned up (see the 2026-08
 // TechieTom/camel-burger incident: 4 posts shipped with broken images because
@@ -14,7 +14,7 @@
 // manage_bots.js, random_bot.js), so any user with a non-null
 // profilePictureName must also have a matching thumbnail.
 //
-// Run with: npm run check:seed (also runs automatically before build:seed)
+// Run with: npm run check:seed (also runs automatically before build:packs)
 import fs from 'fs';
 import path from 'path';
 import sqlite3 from 'sqlite3';

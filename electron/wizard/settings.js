@@ -23,6 +23,9 @@ const classroomStatus = document.getElementById('classroomStatus');
 const contentLanguagesList = document.getElementById('contentLanguages');
 const contentStatus = document.getElementById('contentStatus');
 
+const packList = document.getElementById('packList');
+const packStatus = document.getElementById('packStatus');
+
 // setStatus/clearStatus/keyErrorMessage/normalizeUiLocale/applyI18n/
 // onLocaleSwitch come from shared.js (loaded first in settings.html), so both
 // this page and the first-run wizard show identical copy for the same OpenAI
@@ -68,6 +71,19 @@ const STRINGS = {
     contentSaved: 'Saved. Students see the change when they reload the page.',
     contentLastOne: 'At least one language must stay ticked.',
     contentFailed: "Couldn't save. Please try again.",
+    packsTitle: 'Sample content',
+    packsIntro:
+      'Ready-made posts, comments and bots that come with Nexy. Removing them never touches what your class created, and you can add them back at any time.',
+    packInstalled: '{n} of {total} posts in Nexy',
+    packNotInstalled: 'Not added ({total} posts)',
+    packAdd: 'Add',
+    packRemove: 'Remove',
+    packWorking: 'Working...',
+    packConfirmRemove:
+      'Remove "{name}"? Its {n} posts are deleted, with every comment on them, including your students\' comments. Posts your class created are kept. You can add the sample posts back later.',
+    packAdded: 'Added {n} posts. Students see them when they reload the page.',
+    packRemoved: 'Removed {n} posts. Students see the change when they reload the page.',
+    packFailed: "Couldn't change the sample content. Please try again.",
     passwordTitle: 'Teacher password',
     passwordIntro:
       "Used to reach the teacher-only screens (deleting posts or bot accounts) so a curious student can't get in. Hidden by default in case your screen is being projected.",
@@ -120,6 +136,19 @@ const STRINGS = {
     contentSaved: 'Guardado. Os alunos veem a alteração quando recarregarem a página.',
     contentLastOne: 'Tem de ficar pelo menos um idioma assinalado.',
     contentFailed: 'Não foi possível guardar. Tenta de novo.',
+    packsTitle: 'Conteúdo de exemplo',
+    packsIntro:
+      'Posts, comentários e bots já prontos que vêm com a Nexy. Removê-los nunca afeta o que a tua turma criou, e podes voltar a adicioná-los quando quiseres.',
+    packInstalled: '{n} de {total} posts na Nexy',
+    packNotInstalled: 'Não adicionado ({total} posts)',
+    packAdd: 'Adicionar',
+    packRemove: 'Remover',
+    packWorking: 'A tratar disso...',
+    packConfirmRemove:
+      'Remover "{name}"? Os seus {n} posts são apagados, com todos os comentários, incluindo os dos teus alunos. Os posts criados pela tua turma ficam. Podes voltar a adicionar os posts de exemplo mais tarde.',
+    packAdded: 'Foram adicionados {n} posts. Os alunos veem-nos quando recarregarem a página.',
+    packRemoved: 'Foram removidos {n} posts. Os alunos veem a alteração quando recarregarem a página.',
+    packFailed: 'Não foi possível alterar o conteúdo de exemplo. Tenta de novo.',
     passwordTitle: 'Palavra-passe de professor',
     passwordIntro:
       'Serve para entrar nos ecrãs só para professores (apagar publicações ou contas de bots), para que nenhum aluno curioso lá entre. Fica oculta, caso o teu ecrã esteja a ser projetado.',
@@ -140,6 +169,12 @@ let uiLocale = 'en';
 let hasSavedKey = false;
 // Last answer from nexy:get/save-content-languages: { enabled, languages: [{ code, name, enabled, postCount }] }.
 let contentLanguages = null;
+// Last answer from nexy:get-packs: [{ packId, title, posts, installed, postsInstalled, ... }].
+let packs = null;
+
+function fill(text, values) {
+  return Object.entries(values).reduce((out, [key, value]) => out.split(`{${key}}`).join(String(value)), text);
+}
 
 function t() {
   return STRINGS[uiLocale] || STRINGS.en;
@@ -153,6 +188,59 @@ function applyStrings() {
   copyPasswordBtn.textContent = t().copy;
   copyJoinUrlBtn.textContent = t().copy;
   renderContentLanguages();
+  renderPacks();
+}
+
+// One row per bundled pack: its name, how many of its posts are in Nexy, and
+// Add or Remove. Removing asks first, since it deletes students' comments on
+// those posts too.
+function renderPacks() {
+  if (!packs) return;
+  packList.replaceChildren();
+  for (const pack of packs) {
+    const row = document.createElement('div');
+    row.className = 'pack-row';
+    const info = document.createElement('div');
+    const name = document.createElement('span');
+    name.textContent = pack.title[uiLocale] || pack.title.en || pack.packId;
+    const count = document.createElement('span');
+    count.className = 'count';
+    count.textContent = pack.installed
+      ? fill(t().packInstalled, { n: pack.postsInstalled, total: pack.posts })
+      : fill(t().packNotInstalled, { total: pack.posts });
+    info.append(name, count);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = pack.installed ? 'secondary' : 'primary';
+    button.textContent = pack.installed ? t().packRemove : t().packAdd;
+    button.addEventListener('click', () => changePack(pack, name.textContent, button));
+    row.append(info, button);
+    packList.appendChild(row);
+  }
+}
+
+async function changePack(pack, displayName, button) {
+  const removing = pack.installed;
+  if (removing && !window.confirm(fill(t().packConfirmRemove, { name: displayName, n: pack.postsInstalled }))) {
+    return;
+  }
+  packList.querySelectorAll('button').forEach((b) => (b.disabled = true));
+  button.textContent = t().packWorking;
+  try {
+    const answer = removing
+      ? await window.nexySetup.removePack(pack.packId)
+      : await window.nexySetup.addPack(pack.packId);
+    packs = answer.packs;
+    const n = removing ? answer.result.postsRemoved : answer.result.postsAdded;
+    setStatus(packStatus, 'ok', fill(removing ? t().packRemoved : t().packAdded, { n }));
+    // Post counts changed, and adding a pack may have made its language visible.
+    contentLanguages = await window.nexySetup.getContentLanguages();
+    renderContentLanguages();
+  } catch {
+    setStatus(packStatus, 'err', t().packFailed);
+  }
+  renderPacks();
 }
 
 // One checkbox per language Nexy knows, with its post count. Changes save at
@@ -253,6 +341,12 @@ async function init() {
     renderContentLanguages();
   } catch {
     setStatus(contentStatus, 'err', t().contentFailed);
+  }
+  try {
+    packs = await window.nexySetup.getPacks();
+    renderPacks();
+  } catch {
+    setStatus(packStatus, 'err', t().packFailed);
   }
 }
 

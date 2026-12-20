@@ -64,7 +64,8 @@ const DEFAULTS = {
   openaiApiKey: null,
   adminPassword: null,
   adminTokenSecret: null,
-  locale: null, // which ready-made world was installed; null -> not chosen yet
+  locale: null, // the class's main sample-post language chosen in the wizard ('en' | 'pt'); null -> not chosen yet
+  installPacks: null, // packIds the wizard chose to install on first launch (see electron/seed.cjs)
   uiLocale: null, // language Nexy is shown in ('en' | 'pt'); null -> follow Windows
   seedVersion: 0,
   skippedKeySetup: false,

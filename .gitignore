@@ -44,12 +44,12 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 *.sqlite-wal
 *.sqlite-shm
 
-# Electron packaging output (npm run dist / dist:dir) and the recompressed seed
-# bundle it's built from (npm run build:seed) -- both are generated artifacts,
-# not source. resources/seed's real source content is server/data/uploads,
-# which IS tracked (see .gitignore note there is none -- it's intentional).
+# Electron packaging output (npm run dist / dist:dir) and the sample content
+# packs it ships (npm run build:packs) -- both are generated artifacts, not
+# source. The packs are built from server/data (tracked) and packs/packs.json.
 /dist/
 /resources/seed/
+/resources/packs/
 # Private promotion material: plan, message drafts, form drafts (not for the repo)
 /promotion/
 

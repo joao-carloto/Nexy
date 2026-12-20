@@ -4,6 +4,8 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import path from 'node:path';
+import sqlite3 from 'sqlite3';
 import { startNexy, TEST_ADMIN_PASSWORD, TEST_ADMIN_TOKEN_SECRET } from '../support/nexy-server.mjs';
 
 let nexy;
@@ -98,6 +100,29 @@ test('deleting a post needs a session, then removes the post', async () => {
   const admin = await request(`/posts/${id}`, { method: 'DELETE', ...asAdmin() });
   assert.equal(admin.status, 200);
   assert.equal((await request(`/posts/${id}`)).status, 404, 'the post is gone');
+});
+
+// Runs SQL on the test server's database (WAL mode allows it alongside the server).
+function sql(statement, params = []) {
+  return new Promise((resolve, reject) => {
+    const db = new sqlite3.Database(path.join(nexy.dataDir, 'nexyDB.sqlite'), () =>
+      db.all(statement, params, (err, rows) => db.close(() => (err ? reject(err) : resolve(rows))))
+    );
+  });
+}
+
+test('deleting a sample post remembers it, so sample content top-ups never bring it back', async () => {
+  const { posts } = await (await request('/posts?limit=3')).json();
+  const [sample, classPost] = posts;
+  // The test database comes from the authoring database, which has no packs:
+  // mark one post as sample content, as an installed pack would.
+  await sql("UPDATE posts SET packId = 'en-core' WHERE id = ?", [sample.id]);
+
+  assert.equal((await request(`/posts/${sample.id}`, { method: 'DELETE', ...asAdmin() })).status, 200);
+  assert.equal((await request(`/posts/${classPost.id}`, { method: 'DELETE', ...asAdmin() })).status, 200);
+
+  const removed = await sql('SELECT packId, postId FROM removed_pack_posts');
+  assert.deepEqual(removed, [{ packId: 'en-core', postId: sample.id }], 'only the sample post is remembered');
 });
 
 test('deleting a comment needs a session, then removes only that comment', async () => {

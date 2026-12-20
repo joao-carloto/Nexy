@@ -1,91 +1,116 @@
-// First-run (and update) seeding: copies the demo world bundled with the app
-// into the teacher's writable userData/data directory, and never touches it
-// again once a live DB exists there -- the whole point of the seed is to give a
-// teacher a working classroom on day one; overwriting it on every launch would
-// destroy whatever their class has since created.
+// Sample content at launch, before the server starts. The sample posts ship as
+// content packs under resources/packs/<packId>/ (extraResources in the
+// electron-builder config, NOT inside the asar), built by
+// scripts/build-packs.mjs. How packs are read, added and removed is in
+// server/packs.mjs.
 //
-// Ships as plain files under resources/seed/<locale>/ (extraResources in the
-// electron-builder config, NOT inside the asar), built by scripts/build-seed.mjs.
+//  - No database yet (first launch, or one interrupted before it finished):
+//    build one from the packs the teacher picked in the setup wizard.
+//  - A database already exists: update its schema, match a database from
+//    before packs existed to the packs its sample posts came from (once), and
+//    top up every installed pack, so a newer app version brings its new sample
+//    posts. Posts the teacher deleted stay deleted, and the class's own work
+//    is never touched.
 const fs = require('fs');
 const path = require('path');
 
-function seedRootFor(locale) {
-  // In development, resources/seed/<locale> lives in the repo. In a packaged
-  // app, extraResources places it at process.resourcesPath/seed/<locale>.
-  const packaged = path.join(process.resourcesPath || '', 'seed', locale);
+// In a packaged app, extraResources places the packs at
+// process.resourcesPath/packs. In development they're built into the repo.
+function packsRoot() {
+  const packaged = path.join(process.resourcesPath || '', 'packs');
   if (fs.existsSync(packaged)) return packaged;
-  return path.join(__dirname, '..', 'resources', 'seed', locale);
+  return path.join(__dirname, '..', 'resources', 'packs');
 }
 
-function readManifest(seedRoot) {
-  const manifestPath = path.join(seedRoot, 'manifest.json');
-  if (!fs.existsSync(manifestPath)) return null;
-  return JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+// The server's modules are ES modules; this file is CommonJS, so it loads them
+// on demand. They're the same module instances the server uses later.
+async function serverModules() {
+  const [packs, schema, languages] = await Promise.all([
+    import('../server/packs.mjs'),
+    import('../server/db_schema.mjs'),
+    import('../server/languages.mjs'),
+  ]);
+  return { ...packs, ...schema, ...languages };
 }
 
-async function copyDirRecursive(src, dest) {
-  await fs.promises.mkdir(dest, { recursive: true });
-  const entries = await fs.promises.readdir(src, { withFileTypes: true });
-  for (const entry of entries) {
-    const srcPath = path.join(src, entry.name);
-    const destPath = path.join(dest, entry.name);
-    if (entry.isDirectory()) {
-      await copyDirRecursive(srcPath, destPath);
-    } else {
-      // Skip files that already exist, so an interrupted/resumed copy doesn't
-      // redo work -- images are content-addressed by filename and never change
-      // once written, so "already there" always means "already correct".
-      if (!fs.existsSync(destPath)) {
-        await fs.promises.copyFile(srcPath, destPath);
-      }
-    }
+// Every bundled pack, as the wizard and Settings show them.
+async function bundledPacks(root = packsRoot()) {
+  const { listBundledPacks } = await serverModules();
+  return listBundledPacks(root);
+}
+
+// The packs a fresh install starts with, main language first: the ones the
+// wizard saved in config.installPacks, or, if it saved none (an older wizard,
+// or one closed early), the pack in the teacher's UI language plus English.
+function choosePacks(packs, config, languageForUiLocale) {
+  const byId = new Map(packs.map((p) => [p.manifest.packId, p]));
+  const wanted = Array.isArray(config.installPacks) ? config.installPacks.filter((id) => byId.has(id)) : [];
+  if (wanted.length > 0) return wanted.map((id) => byId.get(id));
+  const main = languageForUiLocale(config.uiLocale || 'en');
+  const chosen = packs.filter((p) => p.manifest.language === main);
+  for (const p of packs) if (p.manifest.language === 'en' && !chosen.includes(p)) chosen.push(p);
+  return chosen.length > 0 ? chosen : packs;
+}
+
+function removeIfExists(file) {
+  for (const f of [file, `${file}-wal`, `${file}-shm`]) fs.rmSync(f, { force: true });
+}
+
+// Builds the database in nexyDB.sqlite.partial, then renames it into place.
+// The rename is the crux: if the teacher closes the app (or the laptop sleeps)
+// midway, there is no nexyDB.sqlite yet, so the next launch starts over
+// cleanly instead of booting against a half-filled database.
+async function buildFreshDatabase({ dataDir, packs, config }) {
+  const m = await serverModules();
+  const dbPath = path.join(dataDir, 'nexyDB.sqlite');
+  const partial = `${dbPath}.partial`;
+  const uploads = path.join(dataDir, 'uploads');
+  await fs.promises.mkdir(uploads, { recursive: true });
+  removeIfExists(partial);
+
+  await m.ensureSchema(partial);
+  const chosen = choosePacks(packs, config, m.languageForUiLocale);
+  for (const pack of chosen) {
+    const result = await m.importPack(partial, pack.dir, uploads, { restoreRemoved: true });
+    console.log(`Added ${result.packId}: ${result.postsAdded} posts, ${result.commentsAdded} comments.`);
   }
+  // Students see exactly the languages installed, the main one first. With no
+  // packs at all (a development build without them), every language stays on.
+  const languages = [...new Set(chosen.map((p) => p.manifest.language))];
+  if (languages.length > 0) await m.writeContentLanguages(partial, languages);
+
+  removeIfExists(dbPath);
+  await fs.promises.rename(partial, dbPath);
+  return chosen.map((p) => p.manifest.packId);
 }
 
-// Performs the first-run copy: seed DB -> a .partial file, seed images -> the
-// data dir, then rename .partial into place. The rename is the crux: if the
-// teacher closes the app (or the laptop sleeps) mid-copy, there is no
-// `nexyDB.sqlite` yet, so the NEXT launch sees "no DB" and restarts the whole
-// seed cleanly, instead of booting against a half-populated database.
-async function performFreshSeed(seedRoot, dataDir) {
-  const dbDest = path.join(dataDir, 'nexyDB.sqlite');
-  const dbPartial = `${dbDest}.partial`;
-  const uploadsDest = path.join(dataDir, 'uploads');
-
-  await fs.promises.mkdir(dataDir, { recursive: true });
-  await copyDirRecursive(path.join(seedRoot, 'uploads'), uploadsDest);
-  await fs.promises.copyFile(path.join(seedRoot, 'nexyDB.sqlite'), dbPartial);
-  await fs.promises.rename(dbPartial, dbDest);
-}
-
-// Marker written by scripts/build-seed.mjs into every seed image's XMP (the IPTC
-// Digital Source Type URI, see server/ai_provenance.mjs).
+// Marker written by the pack build into every image's XMP (the IPTC Digital
+// Source Type URI, see server/ai_provenance.mjs).
 function hasProvenanceMarker(buffer) {
   return buffer.includes('cv.iptc.org/newscodes/digitalsourcetype/', 0, 'latin1');
 }
 
-// One-time upgrade for installs seeded before seed images carried AI-provenance
-// metadata: replaces each demo image still present in userData with the marked
-// copy from the bundled seed. This is the one exception to "images never change
-// once written" -- it's safe because it's the same picture (same filename, same
-// recompression), only with metadata added. Never adds back images a teacher
-// deleted, and never touches class-created images (their filenames aren't in
-// the seed). Runs before the server starts, so nothing is serving these files.
-async function markExistingSeedImages(seedUploads, uploadsDest) {
+// One-time upgrade for installs seeded before sample images carried
+// AI-provenance metadata: replaces each sample image still present in the data
+// folder with the marked copy from a pack. Safe because it's the same picture
+// (same filename, same recompression), only with metadata added. Never adds
+// back images a teacher deleted, and never touches class-created images (their
+// filenames aren't in any pack). Runs before the server starts.
+async function markExistingSeedImages(packUploadDirs, uploadsDest) {
   let replaced = 0;
-  const walk = async (relDir) => {
-    const entries = await fs.promises.readdir(path.join(seedUploads, relDir), { withFileTypes: true });
+  const walk = async (root, relDir) => {
+    const entries = await fs.promises.readdir(path.join(root, relDir), { withFileTypes: true });
     for (const entry of entries) {
       const rel = path.join(relDir, entry.name);
       if (entry.isDirectory()) {
-        await walk(rel);
+        await walk(root, rel);
         continue;
       }
       const destPath = path.join(uploadsDest, rel);
       if (!fs.existsSync(destPath)) continue;
       const existing = await fs.promises.readFile(destPath);
       if (hasProvenanceMarker(existing)) continue;
-      const marked = await fs.promises.readFile(path.join(seedUploads, rel));
+      const marked = await fs.promises.readFile(path.join(root, rel));
       if (!hasProvenanceMarker(marked)) continue;
       // Write-then-rename so an interrupted launch never leaves a half-written image.
       const tmpPath = `${destPath}.partial`;
@@ -94,41 +119,27 @@ async function markExistingSeedImages(seedUploads, uploadsDest) {
       replaced += 1;
     }
   };
-  await walk('');
+  for (const root of packUploadDirs) {
+    if (fs.existsSync(root)) await walk(root, '');
+  }
   return replaced;
 }
 
-// Decides what to do on launch:
-//  - no DB yet in userData -> fresh seed (first run, or a previous run that was
-//    interrupted before the .partial rename committed)
-//  - DB exists, seed is newer -> additive top-up is intentionally NOT
-//    implemented yet (see plan doc §7): it requires care around comments'
-//    AUTOINCREMENT ids colliding with teacher-created ones. For now a newer
-//    seedVersion is a no-op; nothing is silently overwritten.
-//  - DB exists, seed is same/older -> nothing to do
-async function runSeedIfNeeded({ userDataDir, config, updateConfig, locale }) {
-  const seedLocale = locale || config.locale || 'en';
-  const seedRoot = seedRootFor(seedLocale);
-  const manifest = readManifest(seedRoot);
-  if (!manifest) {
-    console.warn(`No seed bundle found for locale "${seedLocale}" at ${seedRoot}; skipping seed step.`);
-    return;
-  }
-
-  const dataDir = path.join(userDataDir, 'data');
+async function updateExistingDatabase({ dataDir, packs, config, updateConfig, userDataDir }) {
+  const m = await serverModules();
   const dbPath = path.join(dataDir, 'nexyDB.sqlite');
+  const uploads = path.join(dataDir, 'uploads');
 
-  if (!fs.existsSync(dbPath)) {
-    console.log(`No existing database at ${dbPath}; copying seed (v${manifest.seedVersion}, ${seedLocale})...`);
-    await performFreshSeed(seedRoot, dataDir);
-    updateConfig(userDataDir, { seedVersion: manifest.seedVersion, locale: seedLocale, seedImagesMarked: true });
-    console.log('Seed copy complete.');
-    return;
-  }
+  // The server would do this too when it starts; doing it here first gives the
+  // packs table the pack steps below need.
+  await m.ensureSchema(dbPath);
 
   if (!config.seedImagesMarked) {
     try {
-      const replaced = await markExistingSeedImages(path.join(seedRoot, 'uploads'), path.join(dataDir, 'uploads'));
+      const replaced = await markExistingSeedImages(
+        packs.map((p) => path.join(p.dir, 'uploads')),
+        uploads
+      );
       console.log(`Added AI-provenance metadata to ${replaced} existing demo image(s).`);
       updateConfig(userDataDir, { seedImagesMarked: true });
     } catch (err) {
@@ -137,12 +148,40 @@ async function runSeedIfNeeded({ userDataDir, config, updateConfig, locale }) {
     }
   }
 
-  if (manifest.seedVersion > (config.seedVersion || 0)) {
-    console.log(
-      `A newer seed bundle exists (v${manifest.seedVersion} > v${config.seedVersion || 0}), ` +
-        'but additive top-up is not yet implemented -- leaving the existing database untouched.'
-    );
+  const adopted = await m.adoptExistingContent(dbPath, packs);
+  if (adopted.length > 0) console.log(`Matched existing sample posts to packs: ${adopted.join(', ')}.`);
+
+  // Top-up: new sample posts from a newer app version. A failure here only
+  // means no new sample posts this time, so it never stops the launch.
+  const installed = new Set((await m.getInstalledPacks(dbPath)).map((p) => p.packId));
+  for (const pack of packs) {
+    if (!installed.has(pack.manifest.packId)) continue;
+    try {
+      const result = await m.importPack(dbPath, pack.dir, uploads);
+      if (result.postsAdded > 0) console.log(`Added ${result.postsAdded} new sample post(s) from ${result.packId}.`);
+    } catch (err) {
+      console.warn(`Could not add new sample posts from ${pack.manifest.packId}:`, err);
+    }
   }
 }
 
-module.exports = { runSeedIfNeeded, seedRootFor, readManifest };
+async function runSeedIfNeeded({ userDataDir, config, updateConfig, root = packsRoot() }) {
+  const packs = await bundledPacks(root);
+  if (packs.length === 0) console.warn(`No content packs found at ${root}; Nexy will start with no sample posts.`);
+
+  const dataDir = path.join(userDataDir, 'data');
+  const dbPath = path.join(dataDir, 'nexyDB.sqlite');
+
+  if (!fs.existsSync(dbPath)) {
+    console.log(`No existing database at ${dbPath}; building one from content packs...`);
+    await fs.promises.mkdir(dataDir, { recursive: true });
+    const installed = await buildFreshDatabase({ dataDir, packs, config });
+    updateConfig(userDataDir, { seedImagesMarked: true, installedPacksAtSetup: installed });
+    console.log('Sample content ready.');
+    return;
+  }
+
+  await updateExistingDatabase({ dataDir, packs, config, updateConfig, userDataDir });
+}
+
+module.exports = { runSeedIfNeeded, bundledPacks, packsRoot, choosePacks };

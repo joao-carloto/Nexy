@@ -199,10 +199,31 @@
         margin-top: 10px;
         line-height: 1.5;
       }
+      .extra-packs {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin: 16px 0 0;
+        padding: 10px 14px;
+      }
+      .extra-packs legend {
+        font-size: 13px;
+        font-weight: 600;
+        padding: 0 4px;
+      }
+      .extra-packs label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        margin: 6px 0;
+      }
+      .extra-packs .helper {
+        margin-top: 4px;
+      }
     </style>
   </head>
   <body>
-    <!-- Display language only: the world that gets installed is decided separately (see setup.js). -->
+    <!-- Display language only: the sample posts installed are decided separately (see setup.js). -->
     <div class="lang-switch" id="langSwitch" role="group" aria-label="Language / Idioma">
       <button type="button" data-set-locale="en" lang="en">EN</button>
       <button type="button" data-set-locale="pt" lang="pt">PT</button>
@@ -246,6 +267,11 @@
           <button class="primary" id="setupKeyBtn" data-i18n="setupCardTitle">Set up AI content creation</button>
         </div>
       </div>
+      <fieldset class="extra-packs" id="extraPacks" hidden>
+        <legend data-i18n="extraPacksLabel">Also add:</legend>
+        <div id="extraPacksList"></div>
+        <p class="helper" data-i18n="extraPacksHint">You can add or remove sample posts later in Teacher &gt; Settings.</p>
+      </fieldset>
       <p class="helper" id="welcomeNote" data-i18n="welcomeNote"></p>
     </section>
 

@@ -7,7 +7,7 @@
 //      returns. Any re-encode, and even adding a metadata chunk, breaks its
 //      signature, so when a manifest is present the file is saved byte-for-byte.
 //   2. IPTC Digital Source Type (XMP) + an EXIF description: written whenever
-//      Nexy re-encodes an AI image anyway (thumbnails, the seed bundle) or the
+//      Nexy re-encodes an AI image anyway (thumbnails, the sample content packs) or the
 //      image arrived without a C2PA manifest.
 //
 // Real, unedited photos (e.g. an upload whose AI edit was refused) are never marked.

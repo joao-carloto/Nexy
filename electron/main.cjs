@@ -9,12 +9,10 @@ const { app, BrowserWindow, Menu, shell, session, ipcMain, dialog } = require('e
 
 const { startServer } = require('./server-lifecycle.cjs');
 const { loadConfig, updateConfig, generateAdminPassword, generateTokenSecret } = require('./config.cjs');
-const { runSeedIfNeeded, seedRootFor, readManifest } = require('./seed.cjs');
+const { runSeedIfNeeded, bundledPacks } = require('./seed.cjs');
 const { validateApiKey } = require('./api-key-validation.cjs');
 const { getLanAddress } = require('./lan-address.cjs');
 const { buildAppMenu, normalizeMenuLocale, aboutDialogOptions, GUIDE_URLS } = require('./menu.cjs');
-
-const SUPPORTED_LOCALES = ['en', 'pt'];
 
 // The language Nexy's windows are shown in: the one last chosen (in the
 // wizard, or with the page's language switch), else Windows' display language.
@@ -22,12 +20,20 @@ function uiLocaleFrom(config) {
   return normalizeMenuLocale(config.uiLocale || app.getLocale());
 }
 
-// Locales that actually have a seed bundle available right now (checked at
-// runtime, not assumed) -- e.g. only 'en' ships until the PT seed is built, so
-// the wizard's language screen should only ever offer a language it can
-// actually seed. See seed.cjs's seedRootFor/readManifest.
-function getAvailableLocales() {
-  return SUPPORTED_LOCALES.filter((locale) => readManifest(seedRootFor(locale)) !== null);
+// The bundled content packs as the wizard and Settings show them (checked at
+// runtime, not assumed: a development build may have none). uiLocale is the
+// interface language that matches the pack's language ('pt-PT' -> 'pt').
+async function describeBundledPacks() {
+  const { LANGUAGES } = await import('../server/languages.mjs');
+  return (await bundledPacks()).map((p) => ({
+    packId: p.manifest.packId,
+    language: p.manifest.language,
+    languageName: LANGUAGES[p.manifest.language].name,
+    uiLocale: LANGUAGES[p.manifest.language].uiLocale,
+    title: p.manifest.title || {},
+    version: p.manifest.version,
+    posts: p.posts.length,
+  }));
 }
 
 // Prevents two copies of Nexy (and two Express servers) fighting over the same
@@ -389,6 +395,64 @@ if (!gotSingleInstanceLock) {
     return languages.describeContentLanguages(runningServer.db);
   });
 
+  // Sample content packs, for Settings (see server/packs.mjs). Adding or
+  // removing uses its own database connection, alongside the running server's
+  // (WAL mode and busy_timeout let them share the file), and takes effect at
+  // once: students see the change when they reload the page.
+  function dataPaths() {
+    const dataDir = path.join(app.getPath('userData'), 'data');
+    return { dbPath: path.join(dataDir, 'nexyDB.sqlite'), uploads: path.join(dataDir, 'uploads') };
+  }
+
+  async function describePacksForSettings() {
+    if (!runningServer) throw new Error('Nexy is still starting.');
+    const packs = await import('../server/packs.mjs');
+    const { dbPath } = dataPaths();
+    const installed = new Set((await packs.getInstalledPacks(dbPath)).map((p) => p.packId));
+    const counts = await packs.countPackPosts(dbPath);
+    return (await describeBundledPacks()).map((p) => ({
+      ...p,
+      installed: installed.has(p.packId),
+      postsInstalled: counts[p.packId] || 0,
+    }));
+  }
+
+  function findBundledPack(packId, packs) {
+    const pack = packs.find((p) => p.manifest.packId === packId);
+    if (!pack) throw new Error(`Unknown content pack: ${packId}`);
+    return pack;
+  }
+
+  ipcMain.handle('nexy:get-packs', () => describePacksForSettings());
+
+  // Adds a pack (with any of its posts the teacher deleted before), and makes
+  // its language visible, since a teacher adding Portuguese posts expects to
+  // see them.
+  ipcMain.handle('nexy:add-pack', async (_event, packId) => {
+    if (!runningServer) throw new Error('Nexy is still starting.');
+    const packs = await import('../server/packs.mjs');
+    const languages = await import('../server/languages.mjs');
+    const pack = findBundledPack(packId, await bundledPacks());
+    const { dbPath, uploads } = dataPaths();
+    const result = await packs.importPack(dbPath, pack.dir, uploads, { restoreRemoved: true });
+    const enabled = languages.getContentLanguages();
+    if (!enabled.includes(result.language)) {
+      await languages.saveContentLanguages(runningServer.db, [...enabled, result.language]);
+    }
+    return { result, packs: await describePacksForSettings() };
+  });
+
+  ipcMain.handle('nexy:remove-pack', async (_event, packId) => {
+    if (!runningServer) throw new Error('Nexy is still starting.');
+    const packs = await import('../server/packs.mjs');
+    const all = await bundledPacks();
+    const pack = findBundledPack(packId, all);
+    const { dbPath, uploads } = dataPaths();
+    const others = all.filter((p) => p !== pack).map((p) => p.dir);
+    const result = await packs.removePack(dbPath, pack.dir, uploads, others);
+    return { result, packs: await describePacksForSettings() };
+  });
+
   ipcMain.on('nexy:open-external', (_event, url) => {
     shell.openExternal(url);
   });
@@ -425,7 +489,7 @@ if (!gotSingleInstanceLock) {
 
   // --- IPC handlers used only by the first-run wizard (see wizard/setup-preload.cjs) ---
 
-  ipcMain.handle('nexy:get-available-locales', () => getAvailableLocales());
+  ipcMain.handle('nexy:get-bundled-packs', () => describeBundledPacks());
 
   // Persists the wizard's choices and unblocks createSetupWindow()'s
   // configSaved promise, letting app.whenReady()'s launch sequence proceed to

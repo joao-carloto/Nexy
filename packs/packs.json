@@ -1,0 +1,17 @@
+{
+  "packs": [
+    {
+      "packId": "en-core",
+      "language": "en",
+      "version": 1,
+      "title": { "en": "English sample posts", "pt": "Posts de exemplo em inglês" },
+      "includeUnusedUsers": true
+    },
+    {
+      "packId": "pt-PT-core",
+      "language": "pt-PT",
+      "version": 1,
+      "title": { "en": "Portuguese sample posts", "pt": "Posts de exemplo em português" }
+    }
+  ]
+}

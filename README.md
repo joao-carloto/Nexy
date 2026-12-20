@@ -319,8 +319,8 @@ see (config and seeded data land under Electron's `userData` directory, not `.en
 npm run dist
 ```
 
-Runs `scripts/build-seed.mjs` (recompresses `server/data/uploads` into a much smaller seed bundle
-under `resources/seed/`) and then `electron-builder`, producing an NSIS installer
+Runs `scripts/build-packs.mjs` (splits `server/data` into one sample content pack per language,
+listed in `packs/packs.json`, with the images recompressed, under `resources/packs/`) and then `electron-builder`, producing an NSIS installer
 (`Nexy-Setup-*.exe`) and a Microsoft Store package (`Nexy-Store-*.appx`) under `dist/`. See the `build` section of `package.json` for the packaging configuration
 (asar unpacking for the native `sqlite3`/`sharp` modules, per-user install with no elevation, etc).
 
@@ -405,7 +405,9 @@ Related server-only routes:
   (`settings.html`/`settings.js`), sharing `shared.js` for common validation/status-message logic.
 - `electron/config.cjs`: JSON config store at `<userData>/config.json` (API key, admin password,
   classroom mode, etc).
-- `electron/seed.cjs`: first-run copy of the bundled demo world into `<userData>/data`.
+- `electron/seed.cjs`: sample content at launch: builds `<userData>/data` from the content packs the
+  wizard chose on first run, and adds new sample posts from installed packs on later launches.
+- `server/packs.mjs`: reading, adding and removing sample content packs (also used by Settings).
 - `server/paths.mjs`: resolves app/data paths from `__dirname`, never CWD, so the server works
   identically under plain `node` and inside a packaged Electron app.
 
