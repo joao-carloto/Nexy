@@ -91,7 +91,11 @@
     "delete": "Apagar",
     "confirmDelete": "Tens a certeza de que queres apagar este post? Esta ação não pode ser desfeita.",
     "deleteFailed": "Não foi possível apagar o post. Tenta novamente.",
-    "openPost": "Abrir post"
+    "openPost": "Abrir post",
+    "languageFilter": "Idioma dos posts",
+    "allLanguages": "Todos os idiomas",
+    "hiddenFromStudents": "Oculto para os alunos",
+    "languageSettingsHint": "Os alunos só veem posts nos idiomas assinalados em Professor > Definições."
   },
   "newBotPost": {
     "pageTitle": "Novo Post de Bot",

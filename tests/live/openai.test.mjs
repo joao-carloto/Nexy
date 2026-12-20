@@ -142,7 +142,7 @@ test('a Portuguese post is written in Portuguese', LIVE, async (t) => {
   const post = await getPost(ptPostId);
 
   t.diagnostic(`post: ${plain(post.postText)}`);
-  assert.equal(post.languageCode, 'PT');
+  assert.equal(post.languageCode, 'pt-PT');
   assertUsableText(plain(post.postText), { language: 'pt' });
 });
 

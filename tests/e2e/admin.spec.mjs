@@ -76,3 +76,33 @@ test('on a post, only a logged-in teacher sees a Delete button on each comment, 
   await expect(page.locator('.post-text')).toBeVisible();
   await expect(comments.locator('.comment-text', { hasText: firstText })).toHaveCount(0);
 });
+
+test('post management shows every post with its language, marks hidden ones, and filters by language', async ({
+  page,
+}) => {
+  const login = await page.request.post('/login', { data: { password: TEST_ADMIN_PASSWORD } });
+  expect(login.ok()).toBe(true);
+  const setLanguages = (enabled) => page.request.put('/settings/content-languages', { data: { enabled } });
+
+  const { posts } = await (await page.request.get('/posts?limit=1000&allLanguages=1')).json();
+  const ptCount = posts.filter((p) => p.languageCode === 'pt-PT').length;
+  expect(ptCount).toBeGreaterThan(0);
+
+  // Students only see English now; the teacher still sees everything.
+  expect((await setLanguages(['en'])).ok()).toBe(true);
+  try {
+    await page.goto('/manage_posts.html');
+    const cards = page.locator('.post-thumbnail');
+    await expect(cards).toHaveCount(posts.length);
+    await expect(page.locator('.language-badge.hidden-language')).toHaveCount(ptCount);
+    await expect(page.locator('.language-badge.hidden-language').first()).toContainText('PT');
+    await expect(page.locator('.language-badge.hidden-language').first()).toContainText('Hidden from students');
+
+    await page.getByLabel('Post language').selectOption('pt-PT');
+    await expect(cards).toHaveCount(ptCount);
+    await page.getByLabel('Post language').selectOption('');
+    await expect(cards).toHaveCount(posts.length);
+  } finally {
+    await setLanguages(['en', 'pt-PT']);
+  }
+});

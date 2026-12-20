@@ -2,10 +2,62 @@ function t(key, fallback) {
   return window.NexyI18n ? window.NexyI18n.t(key, fallback) : fallback;
 }
 
+// The teacher sees every post here, whatever the visible content languages
+// (allLanguages=1, honoured for admins only), each marked with its language,
+// and the ones students can't see marked as hidden.
+// From GET /settings/content-languages: { enabled: [...], languages: [{ code, name, enabled, postCount }] }.
+let contentLanguages = { enabled: [], languages: [] };
+const languageFilter = document.getElementById('languageFilter');
+
+async function loadContentLanguages() {
+  try {
+    const response = await fetch('/settings/content-languages');
+    if (!response.ok) return;
+    contentLanguages = await response.json();
+    for (const language of contentLanguages.languages) {
+      const option = document.createElement('option');
+      option.value = language.code;
+      option.textContent = `${language.name} (${language.postCount})`;
+      languageFilter.appendChild(option);
+    }
+  } catch (error) {
+    console.error('Error loading content languages:', error);
+  }
+}
+
+// Short label for a language code: 'pt-PT' -> 'PT'.
+function languageBadgeText(code) {
+  return String(code || '?')
+    .split('-')[0]
+    .toUpperCase();
+}
+
+function languageBadge(post) {
+  const badge = document.createElement('span');
+  const hidden = !contentLanguages.enabled.includes(post.languageCode);
+  badge.className = hidden ? 'language-badge hidden-language' : 'language-badge';
+  const known = contentLanguages.languages.find((l) => l.code === post.languageCode);
+  badge.title = known ? known.name : String(post.languageCode || '');
+  badge.textContent = languageBadgeText(post.languageCode);
+  if (hidden) {
+    // The separator stays outside the translated span: a language switch
+    // replaces the span's whole text.
+    const note = document.createElement('span');
+    note.dataset.i18n = 'managePosts.hiddenFromStudents';
+    note.textContent = t('managePosts.hiddenFromStudents', 'Hidden from students');
+    badge.append(' · ', note);
+  }
+  return badge;
+}
+
 async function loadPostsWithDeleteButtons() {
   try {
     // Admin dashboard fetches a large list to render all removable post thumbnails.
-    const response = await fetch(`/posts?search=${encodeURIComponent('')}&limit=1000`);
+    const language = languageFilter.value;
+    const response = await fetch(
+      `/posts?search=${encodeURIComponent('')}&limit=1000&allLanguages=1` +
+        (language ? `&language=${encodeURIComponent(language)}` : '')
+    );
     const data = await response.json();
     const postsContainer = document.getElementById('posts');
     postsContainer.innerHTML = '';
@@ -34,6 +86,7 @@ async function loadPostsWithDeleteButtons() {
             </a>
             <button class="delete-post-button" onclick="deletePost('${post.id}')" data-i18n="managePosts.delete">${t('managePosts.delete', 'Delete')}</button>
           `;
+        postElement.insertBefore(languageBadge(post), postElement.querySelector('.delete-post-button'));
         postsContainer.appendChild(postElement);
       }
     });
@@ -57,7 +110,7 @@ async function deletePost(postId) {
 
     if (response.ok) {
       // Reload list to reflect DB + filesystem deletion performed by server.
-      loadPostsWithDeleteButtons(); // Reload the posts after deletion
+      loadPostsWithDeleteButtons(); // Reload the posts after deletion (keeps the language filter)
     } else {
       throw new Error('Failed to delete post');
     }
@@ -67,4 +120,6 @@ async function deletePost(postId) {
   }
 }
 
-loadPostsWithDeleteButtons();
+languageFilter.addEventListener('change', loadPostsWithDeleteButtons);
+
+loadContentLanguages().then(loadPostsWithDeleteButtons);

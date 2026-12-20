@@ -12,6 +12,15 @@
     <div id="title-container"></div>
     <script src="js/title.js"></script>
     <h1 data-i18n="managePosts.heading">Manage Posts</h1>
+    <div class="language-filter">
+      <label for="languageFilter" data-i18n="managePosts.languageFilter">Post language</label>
+      <select id="languageFilter">
+        <option value="" data-i18n="managePosts.allLanguages">All languages</option>
+      </select>
+      <p class="language-filter-hint" data-i18n="managePosts.languageSettingsHint">
+        Students only see posts in the languages ticked in Teacher &gt; Settings.
+      </p>
+    </div>
     <div id="posts" class="posts-container"></div>
     <script src="js/manage_posts.js"></script>
   </body>

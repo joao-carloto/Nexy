@@ -51,7 +51,7 @@ test('a bot post is generated with its image and the number of comments asked fo
   const post = await getPost(postId);
   assert.equal(post.postText, DEFAULT_TEXT_REPLY);
   assert.equal(post.sourceType, 'bot');
-  assert.equal(post.languageCode, 'EN');
+  assert.equal(post.languageCode, 'en');
   assert.equal(post.comments.length, 2);
   assert.ok(post.comments.every((c) => c.sourceType === 'bot'));
 
@@ -88,7 +88,7 @@ test('the topic chosen by the teacher reaches the prompt, and Portuguese posts a
   const [postRequest] = textRequests();
   assert.match(postRequest.body.input, /Eclipse solar/);
   assert.match(postRequest.body.input, /European Portuguese/);
-  assert.equal((await getPost(postId)).languageCode, 'PT');
+  assert.equal((await getPost(postId)).languageCode, 'pt-PT');
 });
 
 test('a student comment gets an antagonist reply addressed to them', async () => {

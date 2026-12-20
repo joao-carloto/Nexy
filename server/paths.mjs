@@ -2,6 +2,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { ensureWalMode } from './db_setup.mjs';
+import { ensureSchema } from './db_schema.mjs';
 
 // __dirname-based resolution only: never path.resolve() / process.cwd(), which
 // break as soon as the app is launched from outside the repo root (e.g. packaged
@@ -65,3 +66,9 @@ ensureDataDirs();
 // three connections to do the conversion caused a SQLITE_BUSY crash on first
 // launch (see server/db_setup.mjs). Never rejects.
 await ensureWalMode(DB_PATH);
+
+// Then create the tables or update an older database, also before any of the
+// three connections open, and load the teacher's content languages into memory
+// (see server/db_schema.mjs). Unlike ensureWalMode this can reject: a failed
+// update stops the server instead of letting it run on a schema it doesn't match.
+await ensureSchema(DB_PATH);

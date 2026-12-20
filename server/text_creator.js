@@ -3,6 +3,7 @@ import { encode } from 'html-entities';
 import { getRandomElement } from './utils.js';
 import { describeImage } from './image_creator.js';
 import { getOpenAI, TEXT_MODEL, TEXT_REASONING, TEXT_INSTRUCTIONS } from './openai_client.mjs';
+import { languageInstruction } from './languages.mjs';
 
 // Load environment variables from .env file
 dotenv.config();
@@ -11,26 +12,19 @@ const tones = ['positive', 'neutral', 'negative'];
 
 // Centralized prompt + cleanup helpers for post/comment text used by server routes.
 
-// PT locale must always resolve to European Portuguese, not PT-BR — the target audience is Portugal.
-function languageInstructionFor(locale) {
-  return locale === 'pt'
-    ? ' Respond only in European Portuguese (Portugal Portuguese, not Brazilian Portuguese). Do not use flag emojis.'
-    : ' Respond only in English.';
+// The `locale` / `language` parameters below take a content language code
+// ('en', 'pt-PT'); the old UI codes ('pt') still work. 'pt-PT' always means
+// European Portuguese, never Brazilian: see server/languages.mjs.
+function languageInstructionFor(language) {
+  return languageInstruction(language);
 }
 
 // Heuristic check for Portuguese-language input (accented PT letters or common PT stopwords),
-// used where no explicit locale is available (e.g. PsyOp inputs) to decide whether to force PT-PT.
+// used where no explicit locale is available (PsyOp inputs) to guess the language wanted.
 function looksLikePortuguese(text) {
   if (!text) return false;
   if (/[ãõçáéíóúâêô]/i.test(text)) return true;
   return /\b(de|para|que|não|com|uma|este|esta|são)\b/i.test(text);
-}
-
-// Same PT-PT enforcement as languageInstructionFor, but derived from free-text input instead
-// of an explicit locale — for callers (PsyOp) that have no locale parameter.
-function languageInstructionFromText(...texts) {
-  const isPt = texts.some(looksLikePortuguese);
-  return isPt ? languageInstructionFor('pt') : '';
 }
 
 async function createPostText(topic, isFakeNews, locale = 'en') {
@@ -234,13 +228,13 @@ function removeDashes(str) {
 
 const psyopCommentTypes = ['supportive', 'strawman_opposition'];
 
-async function createPsyopCommentText(postText, objective, type = undefined) {
+async function createPsyopCommentText(postText, objective, type = undefined, language = 'en') {
   const model = TEXT_MODEL;
   if (type === undefined) {
     type = getRandomElement(psyopCommentTypes);
   }
 
-  const languageInstructions = languageInstructionFromText(postText, objective);
+  const languageInstructions = languageInstructionFor(language);
 
   // Type controls the rhetorical role of the generated comment.
   let prompt;
@@ -263,10 +257,10 @@ async function createPsyopCommentText(postText, objective, type = undefined) {
   return { text: cleanUpPost(commentText), type };
 }
 
-async function createPsyopDemolisherReply(postText, strawmanComment, _objective, commentUserId) {
+async function createPsyopDemolisherReply(postText, strawmanComment, _objective, commentUserId, language = 'en') {
   const model = TEXT_MODEL;
 
-  const languageInstructions = languageInstructionFromText(postText, strawmanComment);
+  const languageInstructions = languageInstructionFor(language);
 
   const prompt =
     `You are replying to this poorly reasoned comment: "${strawmanComment}" ` +
@@ -289,7 +283,7 @@ async function createPsyopDemolisherReply(postText, strawmanComment, _objective,
   return cleanReply;
 }
 
-async function createPsyopPostText(objective, target, strategy) {
+async function createPsyopPostText(objective, target, strategy, language = 'en') {
   const model = TEXT_MODEL;
 
   // Strategy guide maps UI-selected strategy to generation constraints.
@@ -307,7 +301,7 @@ async function createPsyopPostText(objective, target, strategy) {
   };
 
   const guide = strategyGuide[strategy] || strategyGuide['White'];
-  const languageInstructions = languageInstructionFromText(objective, target);
+  const languageInstructions = languageInstructionFor(language);
 
   const prompt =
     `Objective: ${objective}\n` +

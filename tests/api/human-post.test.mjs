@@ -62,7 +62,7 @@ test('a photo upload becomes a post with an AI-edited image, marked as AI-altere
   const post = await (await fetch(`${nexy.baseURL}/posts/${postId}`)).json();
   assert.equal(post.userId, 'student_01');
   assert.equal(post.sourceType, 'human');
-  assert.equal(post.languageCode, 'PT');
+  assert.equal(post.languageCode, 'pt-PT');
   // The rewritten text, then the caption made from the photo's description.
   assert.equal(post.postText, `${DEFAULT_TEXT_REPLY}</br>${DEFAULT_TEXT_REPLY}`);
 

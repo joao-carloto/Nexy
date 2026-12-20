@@ -14,6 +14,7 @@ import {
 import { AI_COMPOSITE } from './ai_provenance.mjs';
 import { configureConnection } from './db_setup.mjs';
 import { getRandomElement, getRandomBoolean, getRandomUserIdFromDB } from './utils.js';
+import { languageForUiLocale, resolveGenerationLanguage } from './languages.mjs';
 import {
   createPostText,
   createCommentText,
@@ -106,15 +107,15 @@ async function createAIPost({
     isFakeNews = getRandomBoolean();
   }
 
-  // Normalize locale to a supported value
-  const normalizedLocale = locale && String(locale).toLowerCase() === 'pt' ? 'pt' : 'en';
+  // The creator's UI language, if the teacher made it visible; otherwise the
+  // class's main language (see resolveGenerationLanguage).
+  const language = resolveGenerationLanguage(languageForUiLocale(locale));
 
   console.log(`Topic: ${topic}`);
 
   // Text generation and image generation are intentionally decoupled:
   // text comes first, then image prompt is derived from sanitized text.
-  // Pass locale so text generation can produce language-aware output.
-  const postText = await createPostText(topic, isFakeNews, normalizedLocale);
+  const postText = await createPostText(topic, isFakeNews, language);
 
   console.log('\nCaption:');
   console.log(postText);
@@ -142,21 +143,20 @@ async function createAIPost({
     numComments = Number(numComments);
   }
 
-  // Persist with required bot metadata defaults using the same provisional id.
-  // Save the user's selected language instead of hardcoded EN.
+  // Persist using the same provisional id, with the language actually used.
   // AI-generated text is HTML-encoded before storage (same as human posts/comments)
   // since it's rendered raw into the DOM and the generating prompt is user-influenced.
   const postId = await savePost(
     userId,
     encode(postText),
-    { countryCode: 'US', languageCode: normalizedLocale.toUpperCase(), sourceType: 'bot' },
+    { languageCode: language, sourceType: 'bot' },
     provisionalPostId
   );
 
   // Auto-seed the thread with synthetic comments for feed realism.
   for (let i = 0; i < numComments; i++) {
-    // Pass locale so comments are generated in the same language as the post.
-    const commentText = cleanUpPost(await createCommentText(postText, undefined, normalizedLocale));
+    // Comments are generated in the same language as the post.
+    const commentText = cleanUpPost(await createCommentText(postText, undefined, language));
 
     console.log('\nComment:');
     console.log(commentText);
@@ -229,15 +229,15 @@ async function createHumanPost(userId, postText, originalImageFileName, locale =
       throw new Error('User ID and post text are required.');
     }
 
-    // Normalize locale to a supported value
-    const normalizedLocale = locale && String(locale).toLowerCase() === 'pt' ? 'pt' : 'en';
+    // The student's UI language if the teacher made it visible, otherwise the
+    // class's main language (see resolveGenerationLanguage).
+    const language = resolveGenerationLanguage(languageForUiLocale(locale));
 
     // Human posts are intentionally transformed into a "replying/disagreeing" style.
-    // Pass locale so text generation can produce language-aware output.
     // The model's output is what gets stored and rendered raw into the DOM, so
     // that is what must be HTML-encoded: a student can ask the model to write
     // HTML. (Encoding the student's text before the prompt didn't stop that.)
-    let editedPostText = encode(await editText(postText, normalizedLocale));
+    let editedPostText = encode(await editText(postText, language));
 
     let originalImagePath = null;
     let mockingImageText = null;
@@ -255,9 +255,8 @@ async function createHumanPost(userId, postText, originalImageFileName, locale =
         // Normalize uploaded image size before any AI or thumbnail pipeline step.
         await resizeImage(originalImageFileName, tempUploadsDir, tempUploadsDir, null, 1080, null);
 
-        // Generate optional extra text based on image contents.
-        // Pass locale so image-to-text pipeline produces language-aware output.
-        mockingImageText = await mockImage(originalImagePath, normalizedLocale);
+        // Generate optional extra text based on image contents, in the post's language.
+        mockingImageText = await mockImage(originalImagePath, language);
       } catch (error) {
         fs.unlink(originalImagePath, () => {});
         throw new Error('Failed to process the uploaded image.', { cause: error });
@@ -313,8 +312,8 @@ async function createHumanPost(userId, postText, originalImageFileName, locale =
           userId,
           editedPostText,
           createdAt,
-          'US', // countryCode default for human post
-          normalizedLocale.toUpperCase(), // Save the user's selected language
+          null, // countryCode: no longer filled in (it was always 'US')
+          language, // the language the post was actually written in
           'human', // sourceType
         ],
         function (err) {
@@ -336,7 +335,13 @@ async function createPsyopPost({ objective, target = 'general public', strategy 
   // PsyOp flow mirrors createAIPost but uses dedicated prompt families.
   const userId = await getRandomUserIdFromDB();
 
-  const postText = await createPsyopPostText(objective, target, strategy);
+  // The PsyOp form has no language choice, so the language is guessed from
+  // what the teacher typed. If that language isn't visible, the class's main
+  // language is used instead, so the post doesn't vanish once made. Every
+  // comment and reply below uses the same language.
+  const language = resolveGenerationLanguage(looksLikePortuguese(`${objective} ${target}`) ? 'pt-PT' : 'en');
+
+  const postText = await createPsyopPostText(objective, target, strategy, language);
   console.log('\nPsyOp caption:', postText);
 
   const provisionalPostId = generateGUID(11);
@@ -353,20 +358,22 @@ async function createPsyopPost({ objective, target = 'general public', strategy 
   // Exactly one comment slot demonstrates the strawman tactic; all others are forced supportive
   // so a thread never reads as all-strawman (only the designated slot gets the demolisher reply).
   const strawmanIndex = Math.floor(Math.random() * numComments);
-  // Detected from input text since the PsyOp UI has no locale selector — keeps stored
-  // metadata consistent with the language createPsyopPostText actually generated.
-  const languageCode = looksLikePortuguese(`${objective} ${target}`) ? 'PT' : 'EN';
   // AI-generated text is HTML-encoded before storage since it's rendered raw into the DOM.
   const postId = await savePost(
     userId,
     encode(postText),
-    { countryCode: 'US', languageCode, sourceType: 'bot' },
+    { languageCode: language, sourceType: 'bot' },
     provisionalPostId
   );
 
   for (let i = 0; i < numComments; i++) {
     const forcedType = i === strawmanIndex ? 'strawman_opposition' : 'supportive';
-    const { text: commentText, type: commentType } = await createPsyopCommentText(postText, objective, forcedType);
+    const { text: commentText, type: commentType } = await createPsyopCommentText(
+      postText,
+      objective,
+      forcedType,
+      language
+    );
     const commentUserId = await getRandomUserIdFromDB();
     await saveComment(postId, commentUserId, encode(commentText), 'bot');
 
@@ -375,7 +382,7 @@ async function createPsyopPost({ objective, target = 'general public', strategy 
 
     // Inject counter-reply when strawman text is generated to shape thread tone.
     if (commentType === 'strawman_opposition') {
-      const replyText = await createPsyopDemolisherReply(postText, commentText, objective, commentUserId);
+      const replyText = await createPsyopDemolisherReply(postText, commentText, objective, commentUserId, language);
       const replyUserId = await getRandomUserIdFromDB();
       await saveComment(postId, replyUserId, replyText, 'bot');
 

@@ -20,6 +20,9 @@ const joinUrlDisplay = document.getElementById('joinUrlDisplay');
 const copyJoinUrlBtn = document.getElementById('copyJoinUrlBtn');
 const classroomStatus = document.getElementById('classroomStatus');
 
+const contentLanguagesList = document.getElementById('contentLanguages');
+const contentStatus = document.getElementById('contentStatus');
+
 // setStatus/clearStatus/keyErrorMessage/normalizeUiLocale/applyI18n/
 // onLocaleSwitch come from shared.js (loaded first in settings.html), so both
 // this page and the first-run wizard show identical copy for the same OpenAI
@@ -57,6 +60,14 @@ const STRINGS = {
     noNetwork: "Couldn't find a network address for this computer. Check it's connected to Wi-Fi or Ethernet.",
     classroomOnSaved: 'Saved. Restarting Nexy, reopen Settings afterwards for the address to give your students.',
     classroomOffSaved: 'Saved. Restarting Nexy to go back to this computer only...',
+    contentTitle: 'Post languages',
+    contentIntro:
+      'Choose which languages students see posts in. New AI posts are written in the language of the person creating them if it is ticked here, otherwise in one of the ticked languages.',
+    postCountOne: '1 post',
+    postCountMany: '{n} posts',
+    contentSaved: 'Saved. Students see the change when they reload the page.',
+    contentLastOne: 'At least one language must stay ticked.',
+    contentFailed: "Couldn't save. Please try again.",
     passwordTitle: 'Teacher password',
     passwordIntro:
       "Used to reach the teacher-only screens (deleting posts or bot accounts) so a curious student can't get in. Hidden by default in case your screen is being projected.",
@@ -101,6 +112,14 @@ const STRINGS = {
     classroomOnSaved:
       'Guardado. A reiniciar a Nexy; depois, volta a abrir as Definições para veres o endereço a dar aos alunos.',
     classroomOffSaved: 'Guardado. A reiniciar a Nexy para voltar a funcionar só neste computador...',
+    contentTitle: 'Idiomas das publicações',
+    contentIntro:
+      'Escolhe em que idiomas os alunos veem publicações. As novas publicações criadas por IA são escritas no idioma de quem as cria, se estiver assinalado aqui; caso contrário, num dos idiomas assinalados.',
+    postCountOne: '1 publicação',
+    postCountMany: '{n} publicações',
+    contentSaved: 'Guardado. Os alunos veem a alteração quando recarregarem a página.',
+    contentLastOne: 'Tem de ficar pelo menos um idioma assinalado.',
+    contentFailed: 'Não foi possível guardar. Tenta de novo.',
     passwordTitle: 'Palavra-passe de professor',
     passwordIntro:
       'Serve para entrar nos ecrãs só para professores (apagar publicações ou contas de bots), para que nenhum aluno curioso lá entre. Fica oculta, caso o teu ecrã esteja a ser projetado.',
@@ -119,6 +138,8 @@ const STRINGS = {
 
 let uiLocale = 'en';
 let hasSavedKey = false;
+// Last answer from nexy:get/save-content-languages: { enabled, languages: [{ code, name, enabled, postCount }] }.
+let contentLanguages = null;
 
 function t() {
   return STRINGS[uiLocale] || STRINGS.en;
@@ -131,6 +152,56 @@ function applyStrings() {
   togglePasswordVisibility.textContent = adminPasswordInput.type === 'password' ? t().show : t().hide;
   copyPasswordBtn.textContent = t().copy;
   copyJoinUrlBtn.textContent = t().copy;
+  renderContentLanguages();
+}
+
+// One checkbox per language Nexy knows, with its post count. Changes save at
+// once (like the classroom mode toggle). The last ticked box can't be
+// unticked: the server refuses an empty list anyway.
+function renderContentLanguages() {
+  if (!contentLanguages) return;
+  // Keep the hidden legend, replace the checkboxes.
+  contentLanguagesList.querySelectorAll('label').forEach((el) => el.remove());
+  const enabledCount = contentLanguages.languages.filter((l) => l.enabled).length;
+  for (const language of contentLanguages.languages) {
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.value = language.code;
+    box.checked = language.enabled;
+    box.style.width = 'auto';
+    box.disabled = language.enabled && enabledCount === 1;
+    if (box.disabled) box.title = t().contentLastOne;
+    box.addEventListener('change', saveContentLanguages);
+
+    const name = document.createElement('span');
+    name.textContent = language.name;
+    const count = document.createElement('span');
+    count.className = 'count';
+    count.textContent =
+      language.postCount === 1 ? t().postCountOne : t().postCountMany.replace('{n}', String(language.postCount));
+
+    label.append(box, name, count);
+    contentLanguagesList.appendChild(label);
+  }
+}
+
+async function saveContentLanguages() {
+  const enabled = [...contentLanguagesList.querySelectorAll('input[type="checkbox"]')]
+    .filter((box) => box.checked)
+    .map((box) => box.value);
+  if (enabled.length === 0) {
+    setStatus(contentStatus, 'err', t().contentLastOne);
+    renderContentLanguages();
+    return;
+  }
+  try {
+    contentLanguages = await window.nexySetup.saveContentLanguages(enabled);
+    setStatus(contentStatus, 'ok', t().contentSaved);
+  } catch {
+    setStatus(contentStatus, 'err', t().contentFailed);
+  }
+  renderContentLanguages();
 }
 
 onLocaleSwitch((locale) => {
@@ -177,6 +248,12 @@ async function init() {
   adminPasswordInput.value = config.adminPassword || '';
   classroomModeToggle.checked = Boolean(config.classroomMode);
   await refreshJoinInfo();
+  try {
+    contentLanguages = await window.nexySetup.getContentLanguages();
+    renderContentLanguages();
+  } catch {
+    setStatus(contentStatus, 'err', t().contentFailed);
+  }
 }
 
 toggleKeyVisibility.addEventListener('click', () => {

@@ -368,6 +368,27 @@ if (!gotSingleInstanceLock) {
     return { address: getLanAddress(), port: runningServer.port };
   });
 
+  // The teacher's visible content languages (see server/languages.mjs). The
+  // setting lives in the database, not in config.json, because in classroom
+  // mode the students' browsers only talk to the server. The server runs in
+  // this process, so this uses its own connection and module instance: the
+  // change applies at once, with no restart and no admin session needed.
+  async function contentLanguagesModule() {
+    if (!runningServer) throw new Error('Nexy is still starting.');
+    return import('../server/languages.mjs');
+  }
+
+  ipcMain.handle('nexy:get-content-languages', async () => {
+    const languages = await contentLanguagesModule();
+    return languages.describeContentLanguages(runningServer.db);
+  });
+
+  ipcMain.handle('nexy:save-content-languages', async (_event, enabled) => {
+    const languages = await contentLanguagesModule();
+    await languages.saveContentLanguages(runningServer.db, enabled);
+    return languages.describeContentLanguages(runningServer.db);
+  });
+
   ipcMain.on('nexy:open-external', (_event, url) => {
     shell.openExternal(url);
   });

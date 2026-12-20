@@ -16,6 +16,13 @@ import { randomPersona } from './random_persona.mjs';
 import { isAIAvailable } from './openai_client.mjs';
 import { configureConnection } from './db_setup.mjs';
 import {
+  getContentLanguages,
+  normalizeLanguage,
+  saveContentLanguages,
+  describeContentLanguages,
+  DEFAULT_LANGUAGE,
+} from './languages.mjs';
+import {
   PUBLIC_DIR,
   PUBLIC_HTML_DIR,
   DB_PATH,
@@ -217,6 +224,32 @@ app.get('/ai/status', (req, res) => {
   res.json({ available: isAIAvailable(), canConfigure: isLoopbackRequest(req) });
 });
 
+// Route: the teacher's visible content languages, with every known language's
+// name and post count (admin only).
+// Used by: language filter and badges in public/js/manage_posts.js. The desktop
+// app's Settings window reads and saves the same setting through IPC instead
+// (electron/main.cjs), since it holds no admin session cookie.
+app.get('/settings/content-languages', async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ error: 'Forbidden' });
+  try {
+    res.json(await describeContentLanguages(db));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Route: change the visible content languages (admin only). Body: { enabled: ['pt-PT', 'en'] }.
+// At least one known language must stay enabled.
+app.put('/settings/content-languages', async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ error: 'Forbidden' });
+  try {
+    await saveContentLanguages(db, req.body?.enabled);
+    res.json(await describeContentLanguages(db));
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
 // Route: root redirect.
 // Used by: first page load for the app (sends users to the latest posts feed).
 app.get('/', (req, res) => {
@@ -277,47 +310,17 @@ function handleImageUpload(req, res, next) {
   });
 }
 
-// Initialize database tables
-db.serialize(() => {
-  // Final schema (migrations removed on 2025-08-28)
-  db.run(`CREATE TABLE IF NOT EXISTS posts (
-    id TEXT PRIMARY KEY,
-    userId TEXT NOT NULL,
-    postText TEXT NOT NULL,
-    createdAt TEXT NOT NULL,
-    countryCode TEXT,
-    languageCode TEXT,
-    sourceType TEXT
-  )`);
+// The tables are created, and an older database updated, by ensureSchema in
+// server/db_schema.mjs, which paths.mjs runs before this connection opens.
 
-  db.run(`CREATE TABLE IF NOT EXISTS comments (
-    commentId INTEGER PRIMARY KEY AUTOINCREMENT,
-    postId TEXT NOT NULL,
-    userId TEXT NOT NULL,
-    commentText TEXT NOT NULL,
-    createdAt TEXT NOT NULL,
-    sourceType TEXT,
-    FOREIGN KEY (postId) REFERENCES posts(id)
-  )`);
-  db.run('CREATE INDEX IF NOT EXISTS idx_comments_postId ON comments(postId)');
+// SQL placeholders for the teacher's visible content languages, e.g.
+// { sql: '?, ?', params: ['en', 'pt-PT'] }. Read per request: the teacher can
+// change the setting while the server runs.
+function contentLanguageFilter() {
+  const params = getContentLanguages();
+  return { sql: params.map(() => '?').join(', '), params };
+}
 
-  db.run(`CREATE TABLE IF NOT EXISTS users (
-    userId TEXT PRIMARY KEY,
-    fullName TEXT NOT NULL,
-    profilePictureName TEXT,
-    description TEXT,
-    countryRegion TEXT
-  )`);
-
-  // Reserved placeholder author: posts/comments from a deleted bot are reassigned
-  // here (see DELETE /bots/:userId) instead of being left pointing at a userId
-  // that no longer exists in this table.
-  db.run(
-    `INSERT OR IGNORE INTO users (userId, fullName, profilePictureName, description, countryRegion)
-     VALUES (?, 'Deleted User', NULL, 'This account has been deleted.', NULL)`,
-    [DELETED_USER_ID]
-  );
-});
 // Rejects AI-dependent routes early with a clean, teacher-readable 503 when no
 // OpenAI key is configured, instead of letting the request fail deep inside the
 // generation pipeline with a raw SDK error.
@@ -496,7 +499,9 @@ app.post('/human_comment', aiGenerationLimiter, requireAI, (req, res) => {
             return res.status(404).json({ error: 'Post not found' });
           }
 
-          const locale = post.languageCode && post.languageCode.toLowerCase() === 'pt' ? 'pt' : 'en';
+          // Replies are written in the post's language, whether or not it is
+          // one of the visible ones (a direct link can still open the post).
+          const language = normalizeLanguage(post.languageCode) || DEFAULT_LANGUAGE;
           // Bot replies are stored as "<span ...>@human</span> text", so this
           // marker identifies the antagonist comments addressed to this human.
           const escapedUserId = encode(userId);
@@ -565,7 +570,7 @@ app.post('/human_comment', aiGenerationLimiter, requireAI, (req, res) => {
           }
 
           const persona = await dbGet('SELECT fullName, description FROM users WHERE userId = ?', [randomOponentId]);
-          const reply = await createCommentReply(post.postText, history, locale, persona);
+          const reply = await createCommentReply(post.postText, history, language, persona);
 
           const botCreatedAt = new Date().toISOString();
           // Escape HTML entities for the AI-generated reply to prevent XSS injection
@@ -592,20 +597,35 @@ app.post('/human_comment', aiGenerationLimiter, requireAI, (req, res) => {
   });
 });
 
-// Route: list posts (search + limit).
+// Route: list posts (search + limit), in the teacher's visible content languages only.
+// A logged-in teacher may pass allLanguages=1 to see every post, optionally
+// narrowed with language=<code>; for anyone else both are ignored.
 // Used by: feeds in public/js/explore.js, public/js/latest_posts.js, and admin list in public/js/manage_posts.js.
 app.get('/posts', (req, res) => {
-  const { search = '', limit = 20 } = req.query; // Default to no search and limit to 20 posts
+  const { search = '', limit = 20, allLanguages, language } = req.query; // Default to no search and limit to 20 posts
+
+  let languageSql;
+  let languageParams;
+  if (allLanguages === '1' && isAdmin(req)) {
+    const only = language ? normalizeLanguage(String(language)) : null;
+    if (language && !only) return res.status(400).json({ error: 'Unknown language' });
+    languageSql = only ? 'AND p.languageCode = ?' : '';
+    languageParams = only ? [only] : [];
+  } else {
+    const filter = contentLanguageFilter();
+    languageSql = `AND p.languageCode IN (${filter.sql})`;
+    languageParams = filter.params;
+  }
 
   const query = `
   SELECT p.*, u.profilePictureName AS authorProfilePicture
   FROM posts p
   LEFT JOIN users u ON p.userId = u.userId
-  WHERE LOWER(p.postText) LIKE LOWER(?) 
+  WHERE LOWER(p.postText) LIKE LOWER(?) ${languageSql}
   ORDER BY p.createdAt DESC
   LIMIT ?
 `;
-  db.all(query, [`%${search}%`, parseInt(limit, 10)], (err, posts) => {
+  db.all(query, [`%${search}%`, ...languageParams, parseInt(limit, 10)], (err, posts) => {
     if (err) {
       res.status(500).json({ error: err.message });
     } else {
@@ -664,18 +684,23 @@ app.get('/post/:postId', (req, res) => {
   });
 });
 
-// Route: get one random user profile.
+// Route: get one random user profile: a bot with at least one post in the
+// visible content languages, or a bot with no posts yet (a newly created one),
+// so a class that only sees Portuguese isn't shown an English-only bot.
 // Used by: navbar widget in public/js/navbar.js and random bot UI in public/js/random_bot.js.
 app.get('/random-user', (req, res) => {
+  const filter = contentLanguageFilter();
   const query = `
-    SELECT userId, fullName, profilePictureName, description, countryRegion
-    FROM users
-    WHERE userId != ?
+    SELECT u.userId, u.fullName, u.profilePictureName, u.description, u.countryRegion
+    FROM users u
+    WHERE u.userId != ?
+      AND (EXISTS (SELECT 1 FROM posts p WHERE p.userId = u.userId AND p.languageCode IN (${filter.sql}))
+        OR NOT EXISTS (SELECT 1 FROM posts p WHERE p.userId = u.userId))
     ORDER BY RANDOM()
     LIMIT 1
   `;
 
-  db.get(query, [DELETED_USER_ID], (err, user) => {
+  db.get(query, [DELETED_USER_ID, ...filter.params], (err, user) => {
     if (err) {
       console.error('Error fetching random user:', err.message);
       res.status(500).json({ error: 'Failed to fetch random user' });
@@ -753,8 +778,8 @@ app.post('/generate-comment', aiGenerationLimiter, requireAI, async (req, res) =
       if (!row) return res.status(404).json({ error: 'Post not found' });
       try {
         // Use the post's language so generated comments match the post language.
-        const locale = row.languageCode && row.languageCode.toLowerCase() === 'pt' ? 'pt' : 'en';
-        const commentText = await createCommentText(row.postText, tone, locale);
+        const language = normalizeLanguage(row.languageCode) || DEFAULT_LANGUAGE;
+        const commentText = await createCommentText(row.postText, tone, language);
         res.status(200).json({ commentText });
       } catch {
         res.status(500).json({ error: 'Failed to generate comment' });

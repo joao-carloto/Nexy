@@ -1446,3 +1446,47 @@ select:hover {
     width: 66px;
   }
 }
+
+/* ---- Manage Posts: language filter and badges ---- */
+
+.language-filter {
+  max-width: 640px;
+  margin: 0 auto 18px;
+  text-align: center;
+}
+
+.language-filter label {
+  margin-right: 8px;
+  font-weight: 600;
+}
+
+.language-filter select {
+  padding: 6px 10px;
+  font: inherit;
+  border: 1px solid #c3ccd4;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.language-filter-hint {
+  margin: 8px 0 0;
+  font-size: 0.9em;
+  color: #4a5864;
+}
+
+.language-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 10px;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--accent-hover);
+  background: #e6f0f8;
+  border-radius: 50px;
+}
+
+/* A post in a language students can't currently see. */
+.language-badge.hidden-language {
+  color: #7a4b00;
+  background: #fdf0d9;
+}

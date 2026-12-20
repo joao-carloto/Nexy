@@ -13,6 +13,7 @@ import {
   PROFILE_THUMBNAILS_DIR as profileThumbnailsDir,
 } from './paths.mjs';
 import { AI_GENERATED, AI_COMPOSITE, saveAiImage, markAiImageFile, withAiProvenance } from './ai_provenance.mjs';
+import { languageInstruction } from './languages.mjs';
 
 // Load environment variables from .env file
 dotenv.config();
@@ -281,10 +282,8 @@ async function describeImage(imagePath, locale = 'en') {
   // Generate description in the user's selected language for consistent output.
   const base64 = Buffer.from(fs.readFileSync(imagePath)).toString('base64');
 
-  const descriptionPrompt =
-    locale === 'pt'
-      ? 'Describe this image. Respond only in European Portuguese (Portugal Portuguese, not Brazilian Portuguese).'
-      : 'Describe this image. Respond only in English.';
+  // locale is a content language code ('en', 'pt-PT'); see server/languages.mjs.
+  const descriptionPrompt = `Describe this image.${languageInstruction(locale)}`;
 
   const response = await getOpenAI().responses.create({
     model: TEXT_MODEL,

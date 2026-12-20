@@ -139,6 +139,31 @@
         gap: 8px;
         margin-top: 8px;
       }
+      .checkbox-list {
+        border: none;
+        margin: 10px 0 0;
+        padding: 0;
+      }
+      .checkbox-list label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: var(--text);
+        margin-bottom: 8px;
+      }
+      .checkbox-list .count {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
     </style>
   </head>
   <body>
@@ -198,6 +223,18 @@
       </p>
       <div id="classroomStatus" class="status-msg"></div>
       <p class="helper" data-i18n="classroomRestart">Nexy will restart to apply this change.</p>
+    </section>
+
+    <section>
+      <h2 data-i18n="contentTitle">Post languages</h2>
+      <p class="helper" data-i18n="contentIntro">
+        Choose which languages students see posts in. New AI posts are written in the language of
+        the person creating them if it is ticked here, otherwise in one of the ticked languages.
+      </p>
+      <fieldset id="contentLanguages" class="checkbox-list">
+        <legend class="visually-hidden" data-i18n="contentTitle">Post languages</legend>
+      </fieldset>
+      <div id="contentStatus" class="status-msg"></div>
     </section>
 
     <section>

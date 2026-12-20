@@ -1,6 +1,6 @@
 # Multi-language design: content languages, language packs, translation
 
-Status: proposal, 2026-12-20. Nothing here is built yet.
+Status: Phase 1 built on 2026-12-20, not released yet. Phases 2, 2b and 3 are still proposals. Where Phase 1 differs from the original plan, the sections below describe what was built.
 
 ## Goals
 
@@ -40,14 +40,14 @@ Content languages live in the database, not in Electron's config. In classroom m
 
 Use lowercase BCP 47 codes with a region where it matters: `en`, `pt-PT`. This keeps room for `pt-BR` later without overloading `pt`.
 
-- One code-to-labels table (for example `server/languages.mjs`, mirrored client-side), holding the language's own name and the instruction the AI needs (today's `languageInstructionFor` in `server/text_creator.js` moves there).
+- One table in `server/languages.mjs` holds each language's own name and the instruction the AI needs. There is no client-side copy: pages get names from `GET /settings/content-languages`.
 - The UI keeps its own codes (`en`, `pt`). The mapping from a UI locale to its default content language is `en → en`, `pt → pt-PT`.
 
 ### 3. Teacher setting: visible content languages
 
-- Checkboxes, one per language that has at least one post or an installed pack. Disabled when only one language exists.
-- Stored as `settings.contentLanguages`: a JSON array, for example `["pt-PT","en"]`. The first entry is the class's main language.
-- Location: the Teacher > Settings window (`electron/wizard/settings.html`), which already holds teacher-only choices. It saves through a new admin-only endpoint `PUT /settings/content-languages` (same admin check as `manage_posts`).
+- Checkboxes, one per language Nexy knows (not only languages that have posts), each with its post count. Otherwise a pt-PT teacher with English-only sample content could never turn Portuguese on to generate Portuguese posts. The last ticked box can't be unticked.
+- Stored as `settings.contentLanguages`: a JSON array, for example `["pt-PT","en"]`. The first entry is the class's main language. Languages that stay ticked keep their place, so the main language only changes when the teacher unticks it.
+- Location: the Teacher > Settings window (`electron/wizard/settings.html`), which already holds teacher-only choices. It saves through IPC (`nexy:save-content-languages` in `electron/main.cjs`), which uses the in-process server's connection: the window has no admin session cookie. The admin-only endpoints `GET` / `PUT /settings/content-languages` serve Manage Posts and the tests.
 - Default after migration: every language present in the database, so nothing disappears for existing installs.
 - Default on a fresh install: the languages of the packs the teacher picked in the wizard.
 
@@ -57,7 +57,7 @@ Use lowercase BCP 47 codes with a region where it matters: `en`, `pt-PT`. This k
 |---|---|
 | `GET /posts` (Latest Posts, Explore, search) | `AND p.languageCode IN (…enabled)` |
 | `GET /posts/:id`, `/post/:id` (direct link) | Always shown. This is a filter, not access control, and a link the teacher shares should open. |
-| Manage Posts (admin) | Shows every post, with a language badge and a language filter, so the teacher can see what is hidden. Uses a query flag such as `?allLanguages=1` that only admins may use. |
+| Manage Posts (admin) | Shows every post, with a language badge ("PT · Hidden from students" when hidden) and a "Post language" filter, so the teacher can see what is hidden. Uses `GET /posts?allLanguages=1[&language=<code>]`, which only admins may use; for anyone else the flag is ignored. |
 | `/random-user` (navbar, Random Bot) | Only bots with at least one visible post, or with no posts at all (newly created bots). |
 | Manage Bots | All bots (admin view). |
 
@@ -66,7 +66,8 @@ Use lowercase BCP 47 codes with a region where it matters: `en`, `pt-PT`. This k
 - **Bot and human posts:** the creator's UI language mapped to a content language (`pt → pt-PT`), if that language is enabled. Otherwise the class's main language. Never create a post that would be hidden as soon as it is made.
 - **PsyOp posts:** keep detecting the language from the text. If the detected language is not enabled, fall back to the main language.
 - **Comments and replies:** follow the post's language, as now.
-- Save the language actually used to `languageCode`. Drop the hard-coded `countryCode: 'US'`: save `NULL` for new posts and stop showing the field.
+- Save the language actually used to `languageCode`. Drop the hard-coded `countryCode: 'US'`: new posts save `NULL`. Existing country codes are left as they are, and the field isn't shown anywhere.
+- PsyOps now always get an explicit language instruction. Before, English input got none, so the model wrote in whatever language it guessed from the input.
 
 ### 6. Language packs
 
@@ -137,46 +138,56 @@ Decided: it uses the OpenAI key Nexy already has, and **without a key it is full
 
 ### 9. Schema changes and migration
 
-The schema comment in `server/app.mjs` says migrations were removed in Aug 2025. Bring back a minimal, ordered migration step keyed on `PRAGMA user_version`:
+Built in Phase 1: `server/db_schema.mjs`, run once at startup from `server/paths.mjs` before the server's connections open. It creates the tables (moved out of `app.mjs`) and runs ordered migrations keyed on `PRAGMA user_version`, each in a transaction. Before the first migration runs on a database that has posts, it saves a copy with `VACUUM INTO` as `nexyDB.sqlite.bak-v<old version>`. A failed migration is rolled back and stops the server, because new code on the old schema would show an empty feed.
 
-**Migration 1**
+Each migration only adds what its phase uses:
+
+**Migration 1 (Phase 1, built)**
+
+```sql
+UPDATE posts SET languageCode = 'en'    WHERE languageCode IS NULL OR UPPER(languageCode) = 'EN';
+UPDATE posts SET languageCode = 'pt-PT' WHERE UPPER(languageCode) IN ('PT', 'PT-PT');
+CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+INSERT INTO settings (key, value) VALUES ('contentLanguages', /* languages present, most posts first, as JSON */);
+PRAGMA user_version = 1;
+```
+
+**Migration 2 (Phase 2, planned)**
 
 ```sql
 ALTER TABLE posts ADD COLUMN packId TEXT;
 ALTER TABLE users ADD COLUMN packId TEXT;
-UPDATE posts SET languageCode = 'en'    WHERE UPPER(languageCode) = 'EN';
-UPDATE posts SET languageCode = 'pt-PT' WHERE UPPER(languageCode) = 'PT';
-UPDATE posts SET languageCode = 'en'    WHERE languageCode IS NULL;
-CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE installed_packs (packId TEXT PRIMARY KEY, language TEXT NOT NULL,
                               version INTEGER NOT NULL, installedAt TEXT NOT NULL);
-CREATE TABLE post_translations (postId TEXT NOT NULL, language TEXT NOT NULL,
-                                text TEXT NOT NULL, createdAt TEXT NOT NULL,
-                                PRIMARY KEY (postId, language));
-INSERT INTO settings (key, value) VALUES ('contentLanguages', /* every language present, as JSON */);
-PRAGMA user_version = 1;
 ```
 
 Then, from code: give the posts and users whose IDs appear in the bundled seed the right `packId` (`en-core` or `pt-PT-core` by language), and record those packs in `installed_packs`. Existing installs then behave exactly like fresh ones.
 
-Each `ALTER TABLE ADD COLUMN` is cheap, and every new column is nullable, so no data is rewritten. Run the migration inside a transaction, after copying `nexyDB.sqlite` to `nexyDB.sqlite.bak-<version>`.
+**Migration 3 (Phase 2b, planned)**
+
+```sql
+CREATE TABLE post_translations (postId TEXT NOT NULL, language TEXT NOT NULL,
+                                text TEXT NOT NULL, createdAt TEXT NOT NULL,
+                                PRIMARY KEY (postId, language));
+```
+
+Each `ALTER TABLE ADD COLUMN` is cheap, and every new column is nullable, so no data is rewritten.
 
 ## Phases
 
 | Phase | Contents |
 |---|---|
-| 1 | Migration step and migration 1; language table; content-language setting, endpoint and checkboxes; feed and random-user filtering; language badge and filter in Manage Posts; generation-language rule; drop `countryCode: 'US'` |
-| 2 | Pack format, `build-pack.mjs`, importer and remover, first-run seeding through packs, wizard choice, Teacher > Sample content, `en-core` and `pt-PT-core` bundled; review the 9 PT posts for pt-PT; write the pt-PT content |
-| 2b | Translate button |
+| 1 (built) | Migration step and migration 1; language table; content-language setting, endpoint and checkboxes; feed and random-user filtering; language badge and filter in Manage Posts; generation-language rule; drop `countryCode: 'US'` |
+| 2 | Migration 2; pack format, `build-pack.mjs`, importer and remover, first-run seeding through packs, wizard choice, Teacher > Sample content, `en-core` and `pt-PT-core` bundled; review the 9 PT posts for pt-PT; write the pt-PT content |
+| 2b | Migration 3; translate button |
 | 3 | Online pack index and download, once there are 3+ languages |
 
 Phase 1 is useful on its own, and later phases build on it without rework.
 
 ## Tests to add
 
-- Migration: an old-format database (the current seed) migrates to version 1, keeps every post, gives languages the new codes, and enables every language.
-- `GET /posts` hides disabled languages; a direct link still opens; the admin view shows everything.
-- Generation never saves a post in a disabled language.
+Phase 1's tests are in `tests/unit/languages.test.mjs`, `tests/api/content-languages.test.mjs` and `tests/e2e/admin.spec.mjs` (see TESTING.md). Still to add:
+
 - Importing a pack twice adds nothing the second time; comment IDs never collide with class-made comments; removing a pack leaves class content untouched.
 - Translate: 503 without a key, button hidden without a key, the second request comes from the saved copy.
 
