@@ -10,9 +10,10 @@ of the same name under **Store listings** for the matching language.
 Before pasting, check that the facts still hold for the version being submitted:
 
 - The built-in sample posts ship as content packs (`resources/packs/`, one per language): since
-  the release after 0.0.10, `en-core` (53 posts) and `pt-PT-core` (9 posts); a Portuguese install adds both by
-  default. The descriptions quote "around sixty posts": update that and the last paragraph of both
-  descriptions if the sample content changes a lot, or once the Portuguese pack has its own world.
+  0.0.11, `en-core` (50 posts) and `pt-PT-core` (37 posts). The main language's pack is always
+  added; the wizard offers the others, with English ticked by default, so a Portuguese install
+  gets both and an English one only `en-core`. The descriptions say "around fifty posts" (one
+  language's pack): update that and the last paragraph of both descriptions if the packs change a lot.
 - AI-generated content can be English or Portuguese, but the language is not always the interface
   language: new bot posts and rewritten student posts use the interface language at creation time;
   bot comments and replies use the language stored on the post; campaign (PsyOp) posts follow the
@@ -40,7 +41,7 @@ spot fake news and bots, and see how disinformation campaigns work.
 ```text
 Nexy is a free, open-source social network simulator for teaching media literacy and AI disinformation in the classroom.
 
-It looks and feels like a real social network, but everything in it is invented: dozens of fictional accounts, around sixty posts and hundreds of comments, pictures included. Most accounts are bots and most content is AI-generated. Some stories are true, some are fake, and it's up to your students to tell which.
+It looks and feels like a real social network, but everything in it is invented: dozens of fictional accounts, around fifty posts and hundreds of comments, pictures included. Most accounts are bots and most content is AI-generated. Some stories are true, some are fake, and it's up to your students to tell which.
 
 Explore with your class:
 • How hard it is to tell bots from people, and real news from made-up stories
@@ -60,7 +61,7 @@ Students can join from their own computers or phones on the same local network a
 FREE AND OPEN SOURCE
 Made by a volunteer and released under the MIT license. Guides, lesson ideas and a demo video: joao-carloto.github.io/Nexy · Source code: github.com/joao-carloto/nexy
 
-The interface is available in English and Portuguese. The built-in demo world is mostly in English, with a few posts in Portuguese.
+The interface is available in English and Portuguese. The built-in demo world comes in English and in European Portuguese: choose which languages to add, and which ones students see, in the teacher settings.
 ```
 
 ### Product features
@@ -99,7 +100,7 @@ desinformação.
 ```text
 O Nexy é um simulador de rede social gratuito e de código aberto para ensinar literacia mediática e desinformação gerada por IA na sala de aula.
 
-Tem o aspeto de uma rede social a sério, mas tudo nele é inventado: dezenas de contas fictícias, cerca de sessenta publicações e centenas de comentários, com imagens. A maioria das contas são bots e a maioria do conteúdo é gerado por IA. Há histórias verdadeiras e histórias falsas, e cabe aos alunos descobrir quais são quais.
+Tem o aspeto de uma rede social a sério, mas tudo nele é inventado: dezenas de contas fictícias, cerca de cinquenta publicações e centenas de comentários, com imagens. A maioria das contas são bots e a maioria do conteúdo é gerado por IA. Há histórias verdadeiras e histórias falsas, e cabe aos alunos descobrir quais são quais.
 
 Explore com a sua turma:
 • Como é difícil distinguir bots de pessoas, e notícias reais de histórias inventadas
@@ -119,7 +120,7 @@ Os alunos podem entrar a partir dos seus computadores ou telemóveis, na mesma r
 GRATUITO E DE CÓDIGO ABERTO
 Feito por um voluntário e distribuído com a licença MIT. Guias, ideias de aulas e vídeo de demonstração: joao-carloto.github.io/Nexy/pt · Código-fonte: github.com/joao-carloto/nexy
 
-A interface está disponível em português e inglês. O mundo de demonstração incluído está sobretudo em inglês, com algumas publicações em português; os conteúdos novos gerados por IA podem ser criados em português.
+A interface está disponível em português e inglês. O mundo de demonstração incluído existe em português europeu e em inglês: escolha que idiomas adicionar, e quais os alunos veem, nas definições do professor. Os conteúdos novos gerados por IA também podem ser criados em português.
 ```
 
 ### Funcionalidades do produto
@@ -173,6 +174,28 @@ The text must cover everything since the last version **published in the Store**
 the previous release: Store users never see versions that were skipped. Published so far: 0.0.5
 (first submission, 2026-12-01), 0.0.7 and 0.0.8 (2026-12-08), 0.0.9 (2026-12-09), 0.0.10 (2026-12-16). 0.0.6 was never submitted, so its
 notes are merged into 0.0.7.
+
+#### 0.0.11
+
+English (en-us):
+
+```text
+- New sample posts in European Portuguese: 37 posts with comments and bot accounts, with an example of every kind of fake in the website's "Spot the fake" challenge.
+- The sample posts now come as one pack per language. On first launch, choose which languages to add; later, add or remove each pack in Teacher > Settings > Sample content. Removing a pack never touches what your class created, and sample posts you delete stay deleted.
+- New Teacher > Settings > Post languages: choose which languages students see posts in. Teacher > Manage Posts shows each post's language and can filter by it.
+- Fixed: on first launch, Nexy could close if the welcome window was closed while the sample posts were still being set up.
+- The welcome and Settings windows now show the Nexy icon.
+```
+
+Português (pt-pt):
+
+```text
+- Novas publicações de exemplo em português europeu: 37 publicações com comentários e contas de bots, com um exemplo de cada tipo de falsificação do desafio "Descobre o que é falso" do site.
+- As publicações de exemplo vêm agora num pacote por idioma. No primeiro arranque, escolha que idiomas adicionar; mais tarde, adicione ou remova cada pacote em Professor > Definições > Conteúdo de exemplo. Remover um pacote nunca afeta o que a turma criou, e as publicações de exemplo que apagar não voltam a aparecer.
+- Novo: Professor > Definições > Idiomas das publicações, para escolher em que idiomas os alunos veem publicações. Professor > Gerir Posts mostra o idioma de cada publicação e permite filtrar por idioma.
+- Corrigido: no primeiro arranque, o Nexy podia fechar se a janela de boas-vindas fosse fechada enquanto as publicações de exemplo ainda estavam a ser preparadas.
+- As janelas de boas-vindas e de Definições mostram agora o ícone do Nexy.
+```
 
 #### 0.0.10
 
