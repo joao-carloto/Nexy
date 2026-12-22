@@ -88,16 +88,33 @@ old copy (Start menu → Settings → Apps → **Nexy** → Uninstall).
 ### What you get
 
 Nexy installs on your own computer and opens like any other program. It comes with a complete
-made-up social network already inside it: dozens of invented accounts, over a hundred posts, and
-hundreds of comments, pictures included. No account and no sign-up is needed to explore it.
+made-up social network already inside it: dozens of invented accounts, about fifty posts per
+language (English and European Portuguese), and hundreds of comments, pictures included. No
+account and no sign-up is needed to explore it.
 Your students' work never leaves your computer.
 
 The first time you open Nexy, a short wizard walks you through the (optional) setup:
 
-1. Decide whether to set up AI content creation now, later, or not at all. You can always come
+1. Pick Nexy's language with the EN | PT switch. That language's sample posts are always added;
+   under **Also add**, tick any other language whose sample posts you want too (if you pick
+   Portuguese, English is ticked for you).
+2. Decide whether to set up AI content creation now, later, or not at all. You can always come
    back to this afterwards: open **Teacher → Settings** from the menu bar along the top of the Nexy
    window.
-2. A teacher-only password is generated for you, so students can't reach the admin screens.
+3. A teacher-only password is generated for you, so students can't reach the admin screens.
+
+### Languages and sample posts
+
+Both are in **Teacher → Settings**, from the menu bar along the top of the Nexy window:
+
+- **Sample content** adds or removes each language's ready-made posts, comments and bots. They
+  come with Nexy, so nothing is downloaded. Removing them never touches your class's own posts,
+  and you can add them back at any time.
+- **Post languages** chooses which languages your students see posts in. At least one must stay
+  ticked.
+
+New AI posts are written in the language the person creating them has Nexy set to, if that
+language is ticked in Post languages. Otherwise they're written in your class's main language.
 
 ### Let Nexy invent new content
 
