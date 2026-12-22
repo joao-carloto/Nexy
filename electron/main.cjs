@@ -46,6 +46,10 @@ if (!gotSingleInstanceLock) {
   let settingsWindow = null;
   let setupWindow = null;
   let runningServer = null;
+  // True from the moment the wizard's choices are saved until the main window
+  // exists. The wizard's "Open Nexy" button can close the last window while the
+  // database is still being built; that must not count as quitting.
+  let startingUp = false;
   // Set by createSetupWindow() while it's showing; called by the
   // nexy:complete-setup handler once the teacher's choices are saved, so
   // seeding/starting the server can happen in the background while the
@@ -293,35 +297,47 @@ if (!gotSingleInstanceLock) {
       config = loadConfig(userDataDir);
     }
 
-    await runSeedIfNeeded({ userDataDir, config, updateConfig });
+    startingUp = true;
+    try {
+      await runSeedIfNeeded({ userDataDir, config, updateConfig });
 
-    const host = config.classroomMode ? '0.0.0.0' : '127.0.0.1';
-    const result = await startServer({
-      userDataDir,
-      host,
-      env: {
-        OPENAI_API_KEY: config.openaiApiKey,
-        ADMIN_PASSWORD: config.adminPassword,
-        ADMIN_TOKEN_SECRET: config.adminTokenSecret,
-      },
-    });
-    runningServer = result;
+      const host = config.classroomMode ? '0.0.0.0' : '127.0.0.1';
+      const result = await startServer({
+        userDataDir,
+        host,
+        env: {
+          OPENAI_API_KEY: config.openaiApiKey,
+          ADMIN_PASSWORD: config.adminPassword,
+          ADMIN_TOKEN_SECRET: config.adminTokenSecret,
+        },
+      });
+      runningServer = result;
 
-    // Don't show the main window until the teacher has actually closed the
-    // wizard (via "Open Nexy" or the window's own close button) -- otherwise
-    // it appears behind the wizard's "done" screen regardless of whether that
-    // button was ever clicked.
-    if (waitForSetupWindowClosed) {
-      await waitForSetupWindowClosed;
+      // Don't show the main window until the teacher has actually closed the
+      // wizard (via "Open Nexy" or the window's own close button) -- otherwise
+      // it appears behind the wizard's "done" screen regardless of whether that
+      // button was ever clicked.
+      if (waitForSetupWindowClosed) {
+        await waitForSetupWindowClosed;
+      }
+
+      // Loopback for the window regardless of classroom mode's HOST=0.0.0.0 --
+      // the embedded window always talks to the server via its own machine's
+      // loopback interface, never over the LAN.
+      await createMainWindow(`http://127.0.0.1:${result.port}`);
+    } catch (err) {
+      // A failed startup must not leave Nexy running with no window.
+      if (BrowserWindow.getAllWindows().length === 0) app.quit();
+      throw err;
+    } finally {
+      startingUp = false;
     }
-
-    // Loopback for the window regardless of classroom mode's HOST=0.0.0.0 --
-    // the embedded window always talks to the server via its own machine's
-    // loopback interface, never over the LAN.
-    await createMainWindow(`http://127.0.0.1:${result.port}`);
   });
 
   app.on('window-all-closed', () => {
+    // The wizard was closed after saving its choices: the main window opens as
+    // soon as the server is ready. (Closing it before finishing still quits.)
+    if (startingUp) return;
     if (runningServer) {
       runningServer.server.close();
       runningServer.db.close();
