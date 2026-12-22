@@ -104,7 +104,7 @@ for (const { lang, path, htmlLang, title } of PAGES) {
   });
 }
 
-test('the English and Portuguese pages have the same sections, challenge posts and images', async ({ page }) => {
+test('the English and Portuguese pages have the same sections, challenges and images', async ({ page }) => {
   const outline = async (path) => {
     await page.goto(path);
     return page.evaluate(() => ({
@@ -112,7 +112,9 @@ test('the English and Portuguese pages have the same sections, challenge posts a
       challenges: document.querySelectorAll('article.challenge').length,
       // Paths relative to the site root, so en and pt compare equal. Screenshots
       // of the app exist in each language (settings-en.jpg, settings-pt.jpg).
-      images: Array.from(document.querySelectorAll('main img'), (img) =>
+      // The challenges are left out: each page uses posts from its own
+      // language's sample pack.
+      images: Array.from(document.querySelectorAll('main img:not(article.challenge img)'), (img) =>
         new URL(img.src).pathname.replace(/-(en|pt)(\.\w+)$/, '-LANG$2')
       ),
     }));

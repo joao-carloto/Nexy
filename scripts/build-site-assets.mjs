@@ -1,7 +1,7 @@
 // Builds the images used by the GitHub Pages site (docs/) from the seed data.
 //
-// The "Spot the fake" challenge on the site shows real posts from the demo
-// world. Their images in server/data/uploads are 1024px PNGs (about 1.5 MB
+// The "Spot the fake" challenge on the site shows real posts from the sample
+// content. Their images in server/data/uploads are 1024px PNGs (about 1.5 MB
 // each), far too heavy for a web page, so this script writes small JPEG copies
 // into docs/assets/. Run it again whenever the challenge's post list changes or
 // the seed images are regenerated:
@@ -27,10 +27,7 @@ const POSTS = {
   NcmZ2xzsepA: 'TobyVickers',
   '4pWJyUt8sNl': 'userID_78945',
   DaQJv1LFgQb: 'MadsHarperLee',
-  GH0nfDAWYSk: 'LuisaM36',
   zhK0pTThjCV: 'AyoMbeki24',
-  v1BPtKoqejk: 'isabelbarata',
-  zV2czrgXtSH: 'sandrasobral',
   n3GKZKxF7Pc: 'MayaChandz',
   oFoqLlqKpme: 'SpaceOtter1992',
   mVExJ6Qdg8Z: 'zephyr72',
@@ -43,10 +40,40 @@ const POSTS = {
   UmUfMNZ3fni: 'ZephyrNova7',
   '7bWdXFyasTd': 'edsonmarcondes',
   PnPgitKDblu: 'stargazerkid77',
-  '8XrcqLLgz3b': 'userLabyrinth92',
   tEbAY8SQVD6: 'starchaser1992',
   khqYwZ8J83B: 'zephyr78',
   m5F94kSPS1n: 'jordanmitchell',
+  '7vQ5t8KlBoS': 'JoseCalcasCurtas',
+  jOygsYEzP0O: 'MayaBennett42',
+  '7Pg4CuP9StE': 'AveryC83',
+  xpMlJxs46TM: 'ZeCinto',
+  // The Portuguese page's challenge (docs/pt/index.html) uses posts from the
+  // pt-PT sample pack instead.
+  '491WciFzQL8': 'tiagolopes_04',
+  r5flaE3sPOZ: 'bompreco_ofertas',
+  '7ALsAGFBsNm': 'sandrasobral',
+  mDZCCBI3FlG: 'LuisaM36',
+  ehK1c36qKby: 'vitoriafit',
+  K4U8N7vADZk: 'vvnoticias24',
+  '57x2h0JxxCv': 'tiagolopes_04',
+  hgRpDx0TM3T: 'cm_valeverde_avisos',
+  GNZ44mmqXKf: 'joserinchoa',
+  j76q6yCdZxW: 'ritasantos_07',
+  VuS3uZ0fXX3: 'JoseCalcasCurtas',
+  lbc7XfBtx3U: 'carla_rebelo',
+  uJbAWg5YTQu: 'JoséMario',
+  '94UGKO4O3qW': 'ritasantos_07',
+  '9KaM498ewtH': 'vvnoticias24',
+  k2VMRBcvjio: 'verdadeverificada',
+  jyd8PegI8hW: 'drpaulorocha',
+  Lqxk3LLbGLN: 'harshadmehta17',
+  ThYUeIaErDV: 'miguelferraz_vv',
+  '2GXiGZc8f6u': 'miguelferraz_vv',
+  vkcnzx38t0a: 'maria_silva8812',
+  msE7PeGG2ck: 'pedrocosta_4471',
+  GZvRJLiapVk: 'ana_ferreira3390',
+  cyvuqgR2mSZ: 'ruisantos_7720',
+  '5iQI2X95qtC': 'ZeCinto',
 };
 
 // Commenters named in the challenge answers.
