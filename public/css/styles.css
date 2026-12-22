@@ -1458,6 +1458,7 @@ select:hover {
 .language-filter label {
   margin-right: 8px;
   font-weight: 600;
+  color: #fff;
 }
 
 .language-filter select {
@@ -1471,7 +1472,8 @@ select:hover {
 .language-filter-hint {
   margin: 8px 0 0;
   font-size: 0.9em;
-  color: #4a5864;
+  /* Light text on the page's dark gradient (about 7:1 on its lightest stop). */
+  color: #d0dbe3;
 }
 
 .language-badge {
