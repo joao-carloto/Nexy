@@ -86,6 +86,7 @@ if (!gotSingleInstanceLock) {
       height: 620,
       autoHideMenuBar: true,
       resizable: false,
+      icon: path.join(__dirname, 'icons', 'nexy.ico'),
       webPreferences: {
         contextIsolation: true,
         nodeIntegration: false,
@@ -136,6 +137,7 @@ if (!gotSingleInstanceLock) {
       height: 720,
       parent: mainWindow || undefined,
       autoHideMenuBar: true,
+      icon: path.join(__dirname, 'icons', 'nexy.ico'),
       webPreferences: {
         contextIsolation: true,
         nodeIntegration: false,

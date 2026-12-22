@@ -64,8 +64,8 @@ const STRINGS = {
     classroomOnSaved: 'Saved. Restarting Nexy, reopen Settings afterwards for the address to give your students.',
     classroomOffSaved: 'Saved. Restarting Nexy to go back to this computer only...',
     contentTitle: 'Post languages',
-    contentIntro:
-      'Choose which languages students see posts in. New AI posts are written in the language of the person creating them if it is ticked here, otherwise in one of the ticked languages.',
+    contentIntro: 'Students only see posts in the ticked languages.',
+    contentNoPosts: "No posts yet. You can add this language's sample posts in Sample content, below.",
     postCountOne: '1 post',
     postCountMany: '{n} posts',
     contentSaved: 'Saved. Students see the change when they reload the page.',
@@ -73,7 +73,7 @@ const STRINGS = {
     contentFailed: "Couldn't save. Please try again.",
     packsTitle: 'Sample content',
     packsIntro:
-      'Ready-made posts, comments and bots that come with Nexy. Removing them never touches what your class created, and you can add them back at any time.',
+      'Ready-made posts, comments and bots included with Nexy (nothing is downloaded). Removing them never touches what your class created, and you can add them back at any time.',
     packInstalled: '{n} of {total} posts in Nexy',
     packNotInstalled: 'Not added ({total} posts)',
     packAdd: 'Add',
@@ -129,8 +129,9 @@ const STRINGS = {
       'Guardado. A reiniciar a Nexy; depois, volta a abrir as Definições para veres o endereço a dar aos alunos.',
     classroomOffSaved: 'Guardado. A reiniciar a Nexy para voltar a funcionar só neste computador...',
     contentTitle: 'Idiomas das publicações',
-    contentIntro:
-      'Escolhe em que idiomas os alunos veem publicações. As novas publicações criadas por IA são escritas no idioma de quem as cria, se estiver assinalado aqui; caso contrário, num dos idiomas assinalados.',
+    contentIntro: 'Os alunos só veem publicações nos idiomas assinalados.',
+    contentNoPosts:
+      'Ainda não há publicações. Podes adicionar as publicações de exemplo deste idioma em Conteúdo de exemplo, mais abaixo.',
     postCountOne: '1 publicação',
     postCountMany: '{n} publicações',
     contentSaved: 'Guardado. Os alunos veem a alteração quando recarregarem a página.',
@@ -138,7 +139,7 @@ const STRINGS = {
     contentFailed: 'Não foi possível guardar. Tenta de novo.',
     packsTitle: 'Conteúdo de exemplo',
     packsIntro:
-      'Posts, comentários e bots já prontos que vêm com a Nexy. Removê-los nunca afeta o que a tua turma criou, e podes voltar a adicioná-los quando quiseres.',
+      'Posts, comentários e bots já prontos incluídos na Nexy (não é transferido nada). Removê-los nunca afeta o que a tua turma criou, e podes voltar a adicioná-los quando quiseres.',
     packInstalled: '{n} de {total} posts na Nexy',
     packNotInstalled: 'Não adicionado ({total} posts)',
     packAdd: 'Adicionar',
@@ -248,8 +249,8 @@ async function changePack(pack, displayName, button) {
 // unticked: the server refuses an empty list anyway.
 function renderContentLanguages() {
   if (!contentLanguages) return;
-  // Keep the hidden legend, replace the checkboxes.
-  contentLanguagesList.querySelectorAll('label').forEach((el) => el.remove());
+  // Keep the hidden legend, replace the checkboxes and their hints.
+  contentLanguagesList.querySelectorAll('label, .helper').forEach((el) => el.remove());
   const enabledCount = contentLanguages.languages.filter((l) => l.enabled).length;
   for (const language of contentLanguages.languages) {
     const label = document.createElement('label');
@@ -271,7 +272,22 @@ function renderContentLanguages() {
 
     label.append(box, name, count);
     contentLanguagesList.appendChild(label);
+
+    if (language.postCount === 0) {
+      contentLanguagesList.appendChild(helperLine(t().contentNoPosts, 'language-hint'));
+    }
   }
+  // Said in words, not only in a tooltip, so the greyed-out box doesn't look broken.
+  if (enabledCount === 1) {
+    contentLanguagesList.appendChild(helperLine(t().contentLastOne));
+  }
+}
+
+function helperLine(text, extraClass) {
+  const line = document.createElement('p');
+  line.className = extraClass ? `helper ${extraClass}` : 'helper';
+  line.textContent = text;
+  return line;
 }
 
 async function saveContentLanguages() {

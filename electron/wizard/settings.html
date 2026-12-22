@@ -156,6 +156,10 @@
         color: var(--muted);
         font-size: 13px;
       }
+      /* Under its language's name: indented past the checkbox. */
+      .checkbox-list .language-hint {
+        margin: -6px 0 8px 26px;
+      }
       .pack-list {
         margin-top: 10px;
       }
@@ -247,10 +251,7 @@
 
     <section>
       <h2 data-i18n="contentTitle">Post languages</h2>
-      <p class="helper" data-i18n="contentIntro">
-        Choose which languages students see posts in. New AI posts are written in the language of
-        the person creating them if it is ticked here, otherwise in one of the ticked languages.
-      </p>
+      <p class="helper" data-i18n="contentIntro">Students only see posts in the ticked languages.</p>
       <fieldset id="contentLanguages" class="checkbox-list">
         <legend class="visually-hidden" data-i18n="contentTitle">Post languages</legend>
       </fieldset>
@@ -260,8 +261,8 @@
     <section>
       <h2 data-i18n="packsTitle">Sample content</h2>
       <p class="helper" data-i18n="packsIntro">
-        Ready-made posts, comments and bots that come with Nexy. Removing them never touches what
-        your class created, and you can add them back at any time.
+        Ready-made posts, comments and bots included with Nexy (nothing is downloaded). Removing
+        them never touches what your class created, and you can add them back at any time.
       </p>
       <div id="packList" class="pack-list"></div>
       <div id="packStatus" class="status-msg"></div>

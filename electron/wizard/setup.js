@@ -94,7 +94,7 @@ const STRINGS = {
     openNexy: 'Open Nexy',
     openLimits: 'Open that page for me',
     extraPacksLabel: 'Also add:',
-    extraPacksHint: 'You can add or remove sample posts later in Teacher > Settings.',
+    extraPacksHint: "You can add or remove each language's sample posts later, in Teacher > Settings > Sample content.",
     postCountOne: '1 post',
     postCountMany: '{n} posts',
   },
@@ -145,7 +145,8 @@ const STRINGS = {
     openNexy: 'Abrir a Nexy',
     openLimits: 'Abrir essa página',
     extraPacksLabel: 'Adicionar também:',
-    extraPacksHint: 'Podes adicionar ou remover posts de exemplo mais tarde em Professor > Definições.',
+    extraPacksHint:
+      'Podes adicionar ou remover os posts de exemplo de cada idioma mais tarde, em Professor > Definições > Conteúdo de exemplo.',
     postCountOne: '1 post',
     postCountMany: '{n} posts',
   },
